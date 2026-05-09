@@ -1,0 +1,4 @@
+interface:
+  display_name: "NPU Full Model Optimization"
+  short_description: "维护 model_level_pipeline 闭环生命周期、Candidate/Action 决策和端到端验收"
+  default_prompt: "Use $npu-full-model-optimization-pipeline for model_level_pipeline orchestration, Candidate/Action registry, and KEEP/REVERT lifecycle work."

@@ -25,15 +25,39 @@ import inspect
 import json
 import os
 import sys
+import sysconfig
 import time
 import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
+
+def _ensure_stdlib_profile_module() -> None:
+    """Prevent repo-level profile.py from shadowing stdlib profile for torch_npu."""
+
+    current = sys.modules.get("profile")
+    current_file = Path(getattr(current, "__file__", "")).resolve() if current is not None and getattr(current, "__file__", None) else None
+    stdlib_dir = Path(sysconfig.get_path("stdlib"))
+    stdlib_profile = stdlib_dir / "profile.py"
+    if current_file is not None and current_file == stdlib_profile:
+        return
+    spec = importlib.util.spec_from_file_location("profile", stdlib_profile)
+    if spec is None or spec.loader is None:
+        return
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)  # type: ignore[union-attr]
+    sys.modules["profile"] = module
+
+
+_ensure_stdlib_profile_module()
+os.environ.setdefault("TORCH_DEVICE_BACKEND_AUTOLOAD", "0")
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+
+from model_level_pipeline.tools.dataset import load_prompt_dataset, load_tokenizer, tokenize_prompts
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -126,8 +150,14 @@ def load_model_from_file(model_path: str, class_name: str, **kwargs) -> nn.Modul
     return model
 
 
-def load_model_from_module(module_name: str, class_name: str,
-                           pretrained: Optional[str] = None, **kwargs) -> nn.Module:
+def load_model_from_module(
+    module_name: str,
+    class_name: str,
+    pretrained: Optional[str] = None,
+    *,
+    trust_remote_code: bool = True,
+    **kwargs,
+) -> nn.Module:
     """Load a model from an installed Python module (e.g. 'transformers')."""
     try:
         mod = importlib.import_module(module_name)
@@ -146,6 +176,10 @@ def load_model_from_module(module_name: str, class_name: str,
     if pretrained:
         # HuggingFace-style: cls.from_pretrained(...)
         if hasattr(cls, "from_pretrained"):
+            if module_name == "transformers":
+                kwargs.setdefault("trust_remote_code", trust_remote_code)
+                if _is_local_pretrained_path(pretrained):
+                    kwargs.setdefault("local_files_only", True)
             model = cls.from_pretrained(pretrained, **kwargs)
         else:
             raise AttributeError(
@@ -158,7 +192,34 @@ def load_model_from_module(module_name: str, class_name: str,
     return model
 
 
-def load_model(args) -> nn.Module:
+def _is_local_pretrained_path(pretrained: Optional[str]) -> bool:
+    return bool(pretrained and Path(pretrained).expanduser().exists())
+
+
+def _select_device() -> str:
+    npu_import_error: Exception | None = None
+    if not hasattr(torch, "npu"):
+        try:
+            import torch_npu  # type: ignore[import-not-found]  # noqa: F401
+        except Exception as exc:
+            npu_import_error = exc
+    if hasattr(torch, "npu") and torch.npu.is_available():
+        return "npu"
+    if torch.cuda.is_available():
+        return "cuda"
+    if npu_import_error is not None:
+        raise RuntimeError(f"NPU or CUDA is required for benchmarking. Explicit torch_npu import failed: {npu_import_error}")
+    raise RuntimeError("NPU or CUDA is required for benchmarking.")
+
+
+def _synchronize(device: str) -> None:
+    if device == "npu":
+        torch.npu.synchronize()
+    elif device == "cuda":
+        torch.cuda.synchronize()
+
+
+def load_model(args, device: str) -> nn.Module:
     """Unified model loader from CLI args."""
     dtype = _parse_dtype(args.dtype)
 
@@ -173,23 +234,27 @@ def load_model(args) -> nn.Module:
         elif dtype == torch.bfloat16:
             extra_kwargs["torch_dtype"] = torch.bfloat16
         model = load_model_from_module(
-            args.module, args.class_name, pretrained=args.pretrained, **extra_kwargs
+            args.module,
+            args.class_name,
+            pretrained=args.pretrained,
+            trust_remote_code=args.trust_remote_code,
+            **extra_kwargs,
         )
     else:
         raise ValueError("Must specify either --model (file path) or --module (Python module)")
 
-    model = model.to(dtype=dtype)
-
-    if torch.cuda.is_available():
-        try:
-            model = model.cuda()
-        except RuntimeError as e:
-            if "out of memory" in str(e).lower():
-                print(f"WARNING: OOM moving model to GPU. Trying with smaller footprint...")
+    try:
+        model = model.to(device=device)
+        if dtype in (torch.float16, torch.bfloat16, torch.float32):
+            model = model.to(dtype=dtype)
+    except RuntimeError as e:
+        if "out of memory" in str(e).lower():
+            print(f"WARNING: OOM moving model to {device}. Trying with smaller footprint...")
+            if device == "cuda":
                 torch.cuda.empty_cache()
-                model = model.half().cuda()
-            else:
-                raise
+            model = model.half().to(device=device)
+        else:
+            raise
 
     model.eval()
     return model
@@ -232,8 +297,30 @@ def make_model_input(
     input_shape: str,
     dtype: torch.dtype,
     device: str = "cuda",
+    *,
+    dataset_path: Optional[str] = None,
+    prompt_field: str = "prompt",
+    max_samples: Optional[int] = None,
+    max_input_tokens: Optional[int] = None,
+    module_name: str = "transformers",
+    pretrained: Optional[str] = None,
 ) -> Union[torch.Tensor, Dict[str, torch.Tensor]]:
     """Create an appropriate input for the model."""
+    if dataset_path:
+        dataset = load_prompt_dataset(dataset_path, prompt_field=prompt_field, max_samples=max_samples)
+        tokenizer = load_tokenizer(module_name, pretrained, trust_remote_code=True)
+        if tokenizer is None:
+            raise RuntimeError("--dataset-path requires an AutoTokenizer-loadable pretrained model directory.")
+        dims = [int(d.strip()) for d in input_shape.split(",")]
+        max_length = max_input_tokens or (dims[1] if len(dims) >= 2 else 512)
+        return tokenize_prompts(
+            torch,
+            tokenizer,
+            dataset.prompts,
+            device=device,
+            max_length=max_length,
+        )
+
     input_type = infer_input_type(model)
 
     if input_type == "token_ids":
@@ -260,13 +347,16 @@ def benchmark_model(
     model_input: Union[torch.Tensor, Dict[str, torch.Tensor]],
     warmup: int = WARMUP_RUNS,
     timed: int = TIMED_RUNS,
+    device: str = "cuda",
 ) -> Tuple[Any, float]:
     """
     Benchmark model inference. Returns (output, median_latency_ms).
-    Uses CUDA events for precise GPU timing.
+    Uses device events for precise accelerator timing.
     """
-    if not torch.cuda.is_available():
-        raise RuntimeError("CUDA is required for benchmarking.")
+    if device == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA is required for CUDA benchmarking.")
+    if device == "npu" and not (hasattr(torch, "npu") and torch.npu.is_available()):
+        raise RuntimeError("NPU is required for NPU benchmarking.")
 
     def _run():
         with torch.no_grad():
@@ -279,20 +369,21 @@ def benchmark_model(
     print(f"  Warmup: {warmup} runs...", end="", flush=True)
     for _ in range(warmup):
         output = _run()
-    torch.cuda.synchronize()
+    _synchronize(device)
     print(" done")
 
     # Timed runs
     print(f"  Timed: {timed} runs...", end="", flush=True)
-    start_events = [torch.cuda.Event(enable_timing=True) for _ in range(timed)]
-    end_events = [torch.cuda.Event(enable_timing=True) for _ in range(timed)]
+    event_mod = torch.npu if device == "npu" else torch.cuda
+    start_events = [event_mod.Event(enable_timing=True) for _ in range(timed)]
+    end_events = [event_mod.Event(enable_timing=True) for _ in range(timed)]
 
-    torch.cuda.synchronize()
+    _synchronize(device)
     for i in range(timed):
         start_events[i].record()
         _run()
         end_events[i].record()
-    torch.cuda.synchronize()
+    _synchronize(device)
     print(" done")
 
     # Compute median
@@ -302,7 +393,7 @@ def benchmark_model(
     # Final reference output (deterministic)
     with torch.no_grad():
         output = _run()
-    torch.cuda.synchronize()
+    _synchronize(device)
 
     return output, median_ms
 
@@ -775,6 +866,7 @@ def diagnose_kernel_failures(
     ref_tensor: torch.Tensor,
     replacements: List[KernelReplacement],
     dtype: torch.dtype,
+    device: str = "cuda",
 ) -> List[Dict[str, Any]]:
     """
     Apply each kernel replacement individually to find which one causes failure.
@@ -792,7 +884,7 @@ def diagnose_kernel_failures(
                         opt_output = patched_model(**model_input)
                     else:
                         opt_output = patched_model(model_input)
-                torch.cuda.synchronize()
+                _synchronize(device)
 
             opt_tensor = extract_tensor(opt_output)
             comp = compare_outputs(ref_tensor, opt_tensor, dtype)
@@ -955,10 +1047,12 @@ def _parse_dtype(dtype_str: str) -> torch.dtype:
 
 
 def _get_gpu_name() -> str:
-    """Get current GPU name."""
+    """Get current accelerator name."""
+    if hasattr(torch, "npu") and torch.npu.is_available():
+        return torch.npu.get_device_name(0)
     if torch.cuda.is_available():
         return torch.cuda.get_device_name(0)
-    return "No GPU"
+    return "No accelerator"
 
 
 def _output_shape_str(output: Any) -> str:
@@ -1038,6 +1132,12 @@ def main() -> None:
         "--workspace", type=str, default=None,
         help="Override workspace directory (default: ./workspace)"
     )
+    parser.add_argument("--dataset-path", type=str, default=None, help="Local JSONL prompt dataset for real input replay.")
+    parser.add_argument("--prompt-field", type=str, default="prompt", help="JSONL field containing prompt text.")
+    parser.add_argument("--max-samples", type=int, default=None, help="Maximum prompt rows to replay.")
+    parser.add_argument("--max-input-tokens", type=int, default=None, help="Tokenizer truncation length for prompt replay.")
+    parser.add_argument("--no-trust-remote-code", dest="trust_remote_code", action="store_false", help="Disable trust_remote_code for Transformers local/modelscope model loading.")
+    parser.set_defaults(trust_remote_code=True)
 
     args = parser.parse_args()
 
@@ -1050,6 +1150,7 @@ def main() -> None:
     TIMED_RUNS = args.timed
 
     dtype = _parse_dtype(args.dtype)
+    device = _select_device()
     gpu_name = _get_gpu_name()
 
     print("=" * 60)
@@ -1082,7 +1183,7 @@ def main() -> None:
     # -----------------------------------------------------------------------
     print("Step 2: Loading model...")
     try:
-        model = load_model(args)
+        model = load_model(args, device)
         model_name = args.class_name
         if args.pretrained:
             model_name = f"{args.class_name} ({args.pretrained})"
@@ -1100,7 +1201,18 @@ def main() -> None:
     # -----------------------------------------------------------------------
     print("Step 3: Creating model input...")
     try:
-        model_input = make_model_input(model, args.input_shape, dtype)
+        model_input = make_model_input(
+            model,
+            args.input_shape,
+            dtype,
+            device,
+            dataset_path=args.dataset_path,
+            prompt_field=args.prompt_field,
+            max_samples=args.max_samples,
+            max_input_tokens=args.max_input_tokens,
+            module_name=args.module or "transformers",
+            pretrained=args.pretrained,
+        )
         if isinstance(model_input, dict):
             for k, v in model_input.items():
                 print(f"  {k}: shape={list(v.shape)}, dtype={v.dtype}")
@@ -1117,7 +1229,7 @@ def main() -> None:
     # -----------------------------------------------------------------------
     print("Step 4: Reference run (original PyTorch ops)...")
     try:
-        ref_output, ref_latency = benchmark_model(model, model_input, WARMUP_RUNS, TIMED_RUNS)
+        ref_output, ref_latency = benchmark_model(model, model_input, WARMUP_RUNS, TIMED_RUNS, device)
         ref_tensor = extract_tensor(ref_output)
         ref_shape_str = str(list(ref_tensor.shape))
         print(f"  Output shape: {ref_shape_str}")
@@ -1126,7 +1238,8 @@ def main() -> None:
         if "out of memory" in str(e).lower():
             print(f"\nERROR: GPU out of memory during reference run.")
             print("  Try a smaller --input-shape or a smaller model.")
-            torch.cuda.empty_cache()
+            if device == "cuda":
+                torch.cuda.empty_cache()
             sys.exit(1)
         else:
             raise
@@ -1152,7 +1265,7 @@ def main() -> None:
                 print("  The model may not contain modules matching the optimized kernel types.")
 
             opt_output, opt_latency = benchmark_model(
-                patched_model, model_input, WARMUP_RUNS, TIMED_RUNS
+                patched_model, model_input, WARMUP_RUNS, TIMED_RUNS, device
             )
             opt_tensor = extract_tensor(opt_output)
             opt_shape_str = str(list(opt_tensor.shape))
@@ -1162,7 +1275,8 @@ def main() -> None:
         if "out of memory" in str(e).lower():
             print(f"\nERROR: GPU out of memory during optimized run.")
             print("  The optimized kernels may use more memory than expected.")
-            torch.cuda.empty_cache()
+            if device == "cuda":
+                torch.cuda.empty_cache()
             sys.exit(1)
         else:
             print(f"\nERROR: Optimized run failed: {e}")
@@ -1193,7 +1307,7 @@ def main() -> None:
     if args.diagnose and comp["correctness"] == "FAIL":
         print("Step 6b: Diagnosing failure (testing each kernel individually)...")
         diagnose_results = diagnose_kernel_failures(
-            model, model_input, ref_tensor, replacements, dtype
+            model, model_input, ref_tensor, replacements, dtype, device
         )
         print()
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Model Patch Recording"
+  short_description: "维护模型级 patch、回滚、session 记录和 patch_points 证据链"
+  default_prompt: "Use $model-level-patch-recording to update model_level_pipeline patch execution, rollback, recorder, or session artifact behavior."

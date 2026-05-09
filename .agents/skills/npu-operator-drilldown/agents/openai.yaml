@@ -1,0 +1,4 @@
+interface:
+  display_name: "NPU Operator Drilldown"
+  short_description: "从模型级证据进入 extract/bench/orchestrate 单算子子循环"
+  default_prompt: "Use $npu-operator-drilldown when a model-level Candidate needs a controlled single-operator extract/bench/orchestrate drilldown."

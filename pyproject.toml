@@ -1,27 +1,40 @@
 [project]
-name = "autokernel"
+name = "ascend-autokernel"
 version = "1.0.0"
-description = "Autonomous AI agents optimizing GPU kernels overnight -- for any PyTorch model"
+description = "Autonomous AI agents optimizing Ascend NPU kernels for PyTorch models"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.10,<3.13"
 dependencies = [
     "matplotlib>=3.10.0",
     "numpy>=2.2.0",
     "pandas>=2.2.0",
-    "torch>=2.4.0",
-    "triton>=3.3.0",
+    "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
+# Ascend NPU runtime
+ascend = [
+    "torch>=2.8.0",
+    "torch-npu>=2.8.0",
+    "attrs>=23.0.0",
+    "decorator>=5.2.1",
+    "psutil>=5.9.0",
+    "scipy>=1.10.0",
+]
+# CUDA runtime + Triton kernels
+cuda = [
+    "torch>=2.8.0",
+    "triton>=3.3.0",
+    "ninja>=1.11.0",
+]
 # Model ingestion: profile and optimize any PyTorch model
 models = [
     "transformers>=4.50.0",
     "accelerate>=1.5.0",
     "safetensors>=0.5.0",
 ]
-# CUDA C++ backend: native CUDA kernel compilation (speeds up build from ~30s to ~5s)
-cuda = [
-    "ninja>=1.11.0",
+modelscope = [
+    "modelscope>=1.20.0",
 ]
 # KernelBench integration: benchmark against 250+ standardized GPU kernel problems
 kernelbench = [
@@ -37,12 +50,25 @@ hf-kernels = [
     "huggingface-hub>=0.20.0",
 ]
 
+[tool.uv]
+index-strategy = "unsafe-best-match"
+conflicts = [[{ extra = "cuda" }, { extra = "ascend" }]]
+
 [tool.uv.sources]
 torch = [
-    { index = "pytorch-cu128" },
+    { index = "pytorch-cu128", extra = "cuda" },
+    { index = "ascend-repo", extra = "ascend" },
+]
+"torch-npu" = [
+    { index = "ascend-repo", extra = "ascend" },
 ]
 
 [[tool.uv.index]]
 name = "pytorch-cu128"
 url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[[tool.uv.index]]
+name = "ascend-repo"
+url = "https://repo.huaweicloud.com/repository/pypi/simple"
 explicit = true

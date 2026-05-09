@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ascend Host Compile Env"
+  short_description: "修复宿主机 Ascend torch_npu 编译环境问题"
+  default_prompt: "Use $ascend-host-compile-env to diagnose and repair Ascend host-side torch_npu compile environment issues."

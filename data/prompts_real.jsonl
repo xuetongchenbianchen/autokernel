@@ -1,0 +1,16 @@
+{"prompt":"请用一句话解释什么是模型推理优化。"}
+{"prompt":"Summarize why attention kernels are often performance critical."}
+{"prompt":"给出三个降低 NPU 推理显存占用的方法。"}
+{"prompt":"What is the difference between prefill and decode latency?"}
+{"prompt":"用中文说明 KV cache 为什么会影响大模型解码速度。"}
+{"prompt":"List two risks of quantizing an LLM for production inference."}
+{"prompt":"请写一个简短的测试问题，用来验证数学推理能力。"}
+{"prompt":"Explain tensor parallelism in one concise paragraph."}
+{"prompt":"将下面这句话翻译成英文：自动化优化需要可靠的验证闭环。"}
+{"prompt":"What artifacts should be recorded after an optimization experiment?"}
+{"prompt":"请给出一个关于 Ascend NPU profiling 的排查清单。"}
+{"prompt":"Why can removing redundant casts improve inference latency?"}
+{"prompt":"用一句话描述 beam search 在优化方案组合中的作用。"}
+{"prompt":"Name one correctness metric for comparing before and after model outputs."}
+{"prompt":"请解释为什么单算子变快不一定代表端到端变快。"}
+{"prompt":"Generate a short prompt for testing multilingual model behavior."}

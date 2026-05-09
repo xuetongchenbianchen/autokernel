@@ -1,0 +1,4 @@
+interface:
+  display_name: "NPU Full Model Profiling"
+  short_description: "读取 run/profile/trace 证据并归因到模型级优化候选"
+  default_prompt: "Use $npu-full-model-profiling to analyze model run artifacts, profile reports, trace hotspots, and Candidate ranking."

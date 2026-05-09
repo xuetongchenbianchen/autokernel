@@ -1,33 +1,56 @@
-# Python
+# Python build artifacts
 __pycache__/
 *.py[oc]
 build/
 dist/
 wheels/
 *.egg-info
+*.tmp
+*.bak
 
-# Virtual environments
-.venv
+# Local Python environments and version pins
+.venv/
+.python-version
 worktrees/
 
-# Agent prompt files
+# Agent and local tool metadata
 CLAUDE.md
-AGENTS.md
+.codex/
+.history/
+kernel_meta/
 
-# Experimental artifacts
+# Generated experiment artifacts
 dev/
 results.tsv
 run.log
 *.log
+progress.png
+fusion_result.json
 
 # Cache
 .cache/
 
-# Analysis output (regenerated)
+# Regenerated reports and traces
 report.md
-
-# Profiler traces
 traces/
 
-# Workspace (runtime artifacts)
-workspace/
+# Runtime workspace
+# workspace/
+workspace/models/
+workspace/**/*.bin
+workspace/**/*.safetensors
+workspace/**/*.pt
+workspace/**/*.pth
+workspace/**/*.onnx
+workspace/**/*.ckpt
+
+# Local AutoKernel batch outputs
+autokernel_runs/
+
+# Removed root single-operator AutoKernel entrypoints.
+# Active replacements live under model_level_pipeline/.
+/bench.py
+/extract.py
+/orchestrate.py
+/prepare.py
+/profile.py

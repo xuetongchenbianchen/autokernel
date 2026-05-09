@@ -1,0 +1,4 @@
+interface:
+  display_name: "NPU Operator Fusion"
+  short_description: "实现或审查 RMSNorm、SwiGLU、RoPE、attention 等 fused-op patch"
+  default_prompt: "Use $npu-operator-fusion to implement or review concrete Ascend fused-op patches in the model-level pipeline."
