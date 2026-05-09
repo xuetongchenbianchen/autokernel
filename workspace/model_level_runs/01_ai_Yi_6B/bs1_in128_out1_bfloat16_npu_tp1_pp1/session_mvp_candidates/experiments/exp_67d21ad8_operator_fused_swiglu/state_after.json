@@ -1,0 +1,14 @@
+{
+  "applied_candidates": [
+    "operator.fused_swiglu"
+  ],
+  "baseline_experiment_id": "exp_1c605c71",
+  "current_experiment_id": "exp_67d21ad8",
+  "facts": [],
+  "model_id": "01-ai/Yi-6B",
+  "moved_on_candidates": {},
+  "no_gain_rounds": 0,
+  "reverted_candidates": {},
+  "state_id": "configured_session",
+  "status": "recording"
+}

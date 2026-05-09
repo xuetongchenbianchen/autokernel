@@ -1,0 +1,36 @@
+--- a/autokernel_runtime_patches/memory_copy_cast_cleanup.py
++++ b/autokernel_runtime_patches/memory_copy_cast_cleanup.py
+@@ -1,2 +1,32 @@
+-"""Placeholder for copy/cast cleanup runtime experiments."""
++"""Apply conservative torch_npu runtime options for copy/cast cleanup experiments."""
+ 
++from __future__ import annotations
++
++import os
++
++
++def _enabled(name: str) -> bool:
++    return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
++
++
++def _install() -> None:
++    if _enabled("AUTOKERNEL_DISABLE_COPY_CAST_CLEANUP_PATCH"):
++        return
++    try:
++        import torch
++        import torch_npu  # noqa: F401
++    except Exception:
++        return
++    try:
++        if hasattr(torch, "npu") and hasattr(torch.npu, "set_compile_mode"):
++            torch.npu.set_compile_mode(jit_compile=False)
++    except Exception:
++        pass
++    try:
++        if hasattr(torch, "npu") and hasattr(torch.npu, "config"):
++            torch.npu.config.allow_internal_format = True
++    except Exception:
++        pass
++
++
++_install()

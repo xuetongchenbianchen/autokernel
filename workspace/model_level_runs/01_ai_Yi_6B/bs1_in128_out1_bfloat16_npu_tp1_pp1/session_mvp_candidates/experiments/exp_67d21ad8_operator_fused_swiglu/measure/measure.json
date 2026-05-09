@@ -1,0 +1,59 @@
+{
+  "after_metrics": {
+    "cosine": {
+      "direction": "higher_is_better",
+      "name": "cosine",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 1.0
+    },
+    "latency_s": {
+      "direction": "lower_is_better",
+      "name": "latency_s",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "s",
+      "value": 0.02186
+    }
+  },
+  "after_metrics_source": null,
+  "after_metrics_valid": true,
+  "analysis_after_error": null,
+  "automation_phase": "05_record_and_finish",
+  "before_metrics": {
+    "cosine": {
+      "direction": "higher_is_better",
+      "name": "cosine",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 1.0
+    },
+    "latency_s": {
+      "direction": "lower_is_better",
+      "name": "latency_s",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "s",
+      "value": 0.022350000000000002
+    }
+  },
+  "candidate_ids": [
+    "operator.fused_swiglu"
+  ],
+  "experiment_id": "exp_67d21ad8",
+  "experiment_kind": "variant",
+  "failure_scope": null,
+  "failure_stage": null,
+  "measure_error": null,
+  "measure_status": "succeeded",
+  "recorded_phase": "05_record_and_finish",
+  "retryable": false,
+  "schema_version": 1,
+  "variant_ids": [
+    "swiglu_fusion:operator.fused_swiglu"
+  ],
+  "verdict": "keep",
+  "verdict_reason": "latency_s improved by 0.0219, required 0.0000"
+}

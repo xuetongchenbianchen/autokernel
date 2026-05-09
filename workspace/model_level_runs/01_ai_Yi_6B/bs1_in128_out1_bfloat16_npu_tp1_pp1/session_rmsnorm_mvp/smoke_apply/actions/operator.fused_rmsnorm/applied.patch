@@ -1,0 +1,81 @@
+--- a/sitecustomize.py	2026-05-09 15:37:46.488973510 +0800
++++ b/sitecustomize.py	2026-05-09 15:37:46.492973550 +0800
+@@ -35,3 +35,78 @@
+ 
+ 
+ _ensure_stdlib_profile_module()
++
++
++def _autokernel_env_enabled(name: str) -> bool:
++    return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
++
++
++def _autokernel_patch_llama_rmsnorm(module: object) -> None:
++    if _autokernel_env_enabled("AUTOKERNEL_DISABLE_NPU_RMSNORM_PATCH"):
++        return
++
++    cls = getattr(module, "LlamaRMSNorm", None)
++    if cls is None or getattr(cls, "_autokernel_npu_rmsnorm_patched", False):
++        return
++    original_forward = getattr(cls, "forward", None)
++    if original_forward is None:
++        return
++
++    def _autokernel_npu_rmsnorm_forward(self, hidden_states):
++        if _autokernel_env_enabled("AUTOKERNEL_DISABLE_NPU_RMSNORM_PATCH"):
++            return original_forward(self, hidden_states)
++        try:
++            if not getattr(hidden_states, "is_npu", False):
++                return original_forward(self, hidden_states)
++            import torch
++            import torch_npu
++
++            if hidden_states.dtype not in (torch.float16, torch.bfloat16, torch.float32):
++                return original_forward(self, hidden_states)
++            weight = self.weight
++            if weight.device != hidden_states.device or weight.dtype != hidden_states.dtype:
++                weight = weight.to(device=hidden_states.device, dtype=hidden_states.dtype)
++            output = torch_npu.npu_rms_norm(
++                hidden_states,
++                weight,
++                epsilon=float(self.variance_epsilon),
++            )
++            return output[0] if isinstance(output, (tuple, list)) else output
++        except Exception:
++            return original_forward(self, hidden_states)
++
++    cls._autokernel_original_forward = original_forward
++    cls._autokernel_npu_rmsnorm_patched = True
++    cls.forward = _autokernel_npu_rmsnorm_forward
++
++
++def _autokernel_try_patch_llama_rmsnorm() -> None:
++    module = sys.modules.get("transformers.models.llama.modeling_llama")
++    if module is not None:
++        _autokernel_patch_llama_rmsnorm(module)
++
++
++def _autokernel_install_llama_rmsnorm_import_hook() -> None:
++    if _autokernel_env_enabled("AUTOKERNEL_DISABLE_NPU_RMSNORM_PATCH"):
++        return
++    import builtins
++
++    if getattr(builtins, "_autokernel_llama_rmsnorm_import_hook", False):
++        _autokernel_try_patch_llama_rmsnorm()
++        return
++
++    original_import = builtins.__import__
++
++    def _autokernel_import(name, globals=None, locals=None, fromlist=(), level=0):
++        module = original_import(name, globals, locals, fromlist, level)
++        if name == "transformers.models.llama.modeling_llama" or name.startswith("transformers"):
++            _autokernel_try_patch_llama_rmsnorm()
++        return module
++
++    builtins.__import__ = _autokernel_import
++    builtins._autokernel_llama_rmsnorm_import_hook = True
++    builtins._autokernel_llama_rmsnorm_original_import = original_import
++    _autokernel_try_patch_llama_rmsnorm()
++
++
++_autokernel_install_llama_rmsnorm_import_hook()

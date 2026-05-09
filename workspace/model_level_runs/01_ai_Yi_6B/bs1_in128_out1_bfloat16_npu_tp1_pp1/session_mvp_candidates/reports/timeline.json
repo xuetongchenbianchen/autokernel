@@ -1,0 +1,125 @@
+{
+  "baseline": {
+    "experiment_id": "exp_8c3ae619",
+    "experiment_json": "baseline/experiment.json",
+    "state_id": "configured_session",
+    "state_json": "baseline/state.json"
+  },
+  "experiments": [
+    {
+      "action_ids": [
+        "operator.fused_swiglu"
+      ],
+      "after_metrics_valid": true,
+      "after_primary_value": 0.02186,
+      "automation_phase": "05_record_and_finish",
+      "before_primary_value": 0.022350000000000002,
+      "candidate_ids": [
+        "operator.fused_swiglu"
+      ],
+      "correctness_json": "experiments/exp_67d21ad8_operator_fused_swiglu/verify/correctness.json",
+      "correctness_pass": true,
+      "experiment_dir": "experiments/exp_67d21ad8_operator_fused_swiglu",
+      "experiment_id": "exp_67d21ad8",
+      "experiment_kind": "variant",
+      "experiment_status": "succeeded",
+      "failure_scope": null,
+      "failure_stage": null,
+      "final_status": "kept",
+      "measure_json": "experiments/exp_67d21ad8_operator_fused_swiglu/measure/measure.json",
+      "measure_status": "succeeded",
+      "patch_snapshot_status": "archived",
+      "plan_id": "plan_9db00554",
+      "primary_improvement": 0.021923937360179006,
+      "primary_metric": "latency_s",
+      "recorded_phase": "05_record_and_finish",
+      "result_json": "experiments/exp_67d21ad8_operator_fused_swiglu/result.json",
+      "retryable": false,
+      "state_after_json": "experiments/exp_67d21ad8_operator_fused_swiglu/state_after.json",
+      "variant_ids": [
+        "swiglu_fusion:operator.fused_swiglu"
+      ],
+      "verdict": "keep",
+      "verdict_reason": "latency_s improved by 0.0219, required 0.0000"
+    },
+    {
+      "action_ids": [
+        "memory.copy_cast_cleanup"
+      ],
+      "after_metrics_valid": true,
+      "after_primary_value": 0.043704,
+      "automation_phase": "05_record_and_finish",
+      "before_primary_value": 0.044536,
+      "candidate_ids": [
+        "memory.copy_cast_cleanup"
+      ],
+      "correctness_json": "experiments/exp_b241ba9a_memory_copy_cast_cleanup/verify/correctness.json",
+      "correctness_pass": true,
+      "experiment_dir": "experiments/exp_b241ba9a_memory_copy_cast_cleanup",
+      "experiment_id": "exp_b241ba9a",
+      "experiment_kind": "variant",
+      "experiment_status": "succeeded",
+      "failure_scope": null,
+      "failure_stage": null,
+      "final_status": "kept",
+      "measure_json": "experiments/exp_b241ba9a_memory_copy_cast_cleanup/measure/measure.json",
+      "measure_status": "succeeded",
+      "patch_snapshot_status": "archived",
+      "plan_id": "plan_233e5f2c",
+      "primary_improvement": 0.01868151607688161,
+      "primary_metric": "latency_s",
+      "recorded_phase": "05_record_and_finish",
+      "result_json": "experiments/exp_b241ba9a_memory_copy_cast_cleanup/result.json",
+      "retryable": false,
+      "state_after_json": "experiments/exp_b241ba9a_memory_copy_cast_cleanup/state_after.json",
+      "variant_ids": [
+        "copy_cast_cleanup:memory.copy_cast_cleanup"
+      ],
+      "verdict": "keep",
+      "verdict_reason": "latency_s improved by 0.0187, required 0.0000"
+    },
+    {
+      "action_ids": [
+        "attention.mask_cache"
+      ],
+      "after_metrics_valid": true,
+      "after_primary_value": 0.065657,
+      "automation_phase": "05_record_and_finish",
+      "before_primary_value": 0.066721,
+      "candidate_ids": [
+        "attention.mask_cache"
+      ],
+      "correctness_json": "experiments/exp_fe0723e5_attention_mask_cache/verify/correctness.json",
+      "correctness_pass": true,
+      "experiment_dir": "experiments/exp_fe0723e5_attention_mask_cache",
+      "experiment_id": "exp_fe0723e5",
+      "experiment_kind": "variant",
+      "experiment_status": "succeeded",
+      "failure_scope": null,
+      "failure_stage": null,
+      "final_status": "kept",
+      "measure_json": "experiments/exp_fe0723e5_attention_mask_cache/measure/measure.json",
+      "measure_status": "succeeded",
+      "patch_snapshot_status": "archived",
+      "plan_id": "plan_b0fc337b",
+      "primary_improvement": 0.015947003192398335,
+      "primary_metric": "latency_s",
+      "recorded_phase": "05_record_and_finish",
+      "result_json": "experiments/exp_fe0723e5_attention_mask_cache/result.json",
+      "retryable": false,
+      "state_after_json": "experiments/exp_fe0723e5_attention_mask_cache/state_after.json",
+      "variant_ids": [
+        "attention:attention.mask_cache"
+      ],
+      "verdict": "keep",
+      "verdict_reason": "latency_s improved by 0.0159, required 0.0000"
+    }
+  ],
+  "schema_version": 1,
+  "session": {
+    "model_slug": "01_ai_Yi_6B",
+    "scenario_slug": "bs1_in128_out1_bfloat16_npu_tp1_pp1",
+    "session_dir_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates",
+    "session_id": "session_mvp_candidates"
+  }
+}

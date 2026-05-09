@@ -1,0 +1,353 @@
+{
+  "after_metrics": {
+    "cosine": {
+      "direction": "higher_is_better",
+      "name": "cosine",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 1.0
+    },
+    "latency_s": {
+      "direction": "lower_is_better",
+      "name": "latency_s",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "s",
+      "value": 0.043704
+    }
+  },
+  "after_metrics_source": null,
+  "after_metrics_valid": true,
+  "analysis_after_error": null,
+  "artifacts": {
+    "after_analysis_source": {
+      "experiments_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/current/after_run_artifacts/experiments",
+      "optimization_result_path": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/current/after_run_artifacts/optimization_result.json",
+      "profile_report_path": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/current/after_run_artifacts/profile_report.json",
+      "run_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/current/after_run_artifacts",
+      "stage": "unknown"
+    },
+    "analysis_sources": {
+      "after": {
+        "analysis_source": "after/analysis_source.json",
+        "analysis_source_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_b241ba9a_memory_copy_cast_cleanup/after/analysis_source.json",
+        "run_artifacts_manifest": "after/run_artifacts/manifest.json",
+        "run_artifacts_manifest_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_b241ba9a_memory_copy_cast_cleanup/after/run_artifacts/manifest.json"
+      },
+      "before": {
+        "analysis_source": "before/analysis_source.json",
+        "analysis_source_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_b241ba9a_memory_copy_cast_cleanup/before/analysis_source.json",
+        "run_artifacts_manifest": "before/run_artifacts/manifest.json",
+        "run_artifacts_manifest_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_b241ba9a_memory_copy_cast_cleanup/before/run_artifacts/manifest.json"
+      }
+    },
+    "automation_phase": "05_record_and_finish",
+    "beam_state": {
+      "candidate_ids": [
+        "memory.copy_cast_cleanup"
+      ],
+      "expected_gain": 0.02992915384615391,
+      "families": [
+        "copy_cast_cleanup"
+      ],
+      "id": "beam_580225d1",
+      "parent_id": null,
+      "score": 0.11192915384615384,
+      "variant_ids": [
+        "copy_cast_cleanup:memory.copy_cast_cleanup"
+      ],
+      "variants": [
+        {
+          "candidate": {
+            "action_id": "memory.copy_cast_cleanup",
+            "category": "memory",
+            "conflicts": [],
+            "cost": 0.2,
+            "dependencies": [],
+            "expected_local_speedup": 1.3,
+            "id": "memory.copy_cast_cleanup",
+            "match_tokens": [
+              "aten::to",
+              "aten::_to_copy",
+              "aten::copy_",
+              "aclnnCast",
+              "npu::_npu_dtype_cast",
+              "acl_memcpy_device_to_device",
+              "aclnnInplaceCopy"
+            ],
+            "name": "Copy/Cast Cleanup",
+            "op_level_drilldown": false,
+            "phase": "e2e",
+            "prerequisites": [
+              "device:npu"
+            ],
+            "rationale": "dtype/device/layout conversion and tensor copy time is model-level overhead, often caused by repeated .to(), non-contiguous layouts, or masks/caches rebuilt on the wrong device.",
+            "risk": 0.1,
+            "strategy_phase": "model_cleanup",
+            "strategy_priority": 0,
+            "strategy_target": "copy_cast_cleanup",
+            "suggested_action": "Align dtype/device/layout at module boundaries; cache masks, cos/sin and constants on NPU; remove repeated .to()/contiguous()/copy paths before writing new kernels.",
+            "tags": [
+              "copy_cast_cleanup",
+              "copy_cast",
+              "dtype_policy",
+              "layout_cleanup",
+              "memory"
+            ],
+            "target": "copy_cast",
+            "tool_hooks": [
+              "tools.profile",
+              "tools.verify"
+            ],
+            "unlocks": []
+          },
+          "candidate_id": "memory.copy_cast_cleanup",
+          "expected_gain": 0.029929153846153855,
+          "family": "copy_cast_cleanup",
+          "id": "copy_cast_cleanup:memory.copy_cast_cleanup",
+          "rank": 0,
+          "reason": "choose memory.copy_cast_cleanup: bottleneck=copy_cast, severity=0.130, confidence=0.88, candidate_tags=copy_cast_cleanup,dtype_policy,layout_cleanup, expected_gain=0.030, score=0.112, evidence=copy/cast ratio=12.97%; aclnnCast_CastAiCore_Cast; aclnnInplaceCopy_TransposeAiCore_Transpose",
+          "score": 0.11192915384615384
+        }
+      ]
+    },
+    "before_analysis_source": {
+      "experiments_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/baseline/run_artifacts/experiments",
+      "optimization_result_path": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/baseline/run_artifacts/optimization_result.json",
+      "profile_report_path": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/baseline/run_artifacts/profile_report.json",
+      "run_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/baseline/run_artifacts",
+      "stage": "unknown"
+    },
+    "combination": {
+      "beam_state": {
+        "candidate_ids": [
+          "memory.copy_cast_cleanup"
+        ],
+        "expected_gain": 0.02992915384615391,
+        "families": [
+          "copy_cast_cleanup"
+        ],
+        "id": "beam_580225d1",
+        "parent_id": null,
+        "score": 0.11192915384615384,
+        "variant_ids": [
+          "copy_cast_cleanup:memory.copy_cast_cleanup"
+        ],
+        "variants": [
+          {
+            "candidate": {
+              "action_id": "memory.copy_cast_cleanup",
+              "category": "memory",
+              "conflicts": [],
+              "cost": 0.2,
+              "dependencies": [],
+              "expected_local_speedup": 1.3,
+              "id": "memory.copy_cast_cleanup",
+              "match_tokens": [
+                "aten::to",
+                "aten::_to_copy",
+                "aten::copy_",
+                "aclnnCast",
+                "npu::_npu_dtype_cast",
+                "acl_memcpy_device_to_device",
+                "aclnnInplaceCopy"
+              ],
+              "name": "Copy/Cast Cleanup",
+              "op_level_drilldown": false,
+              "phase": "e2e",
+              "prerequisites": [
+                "device:npu"
+              ],
+              "rationale": "dtype/device/layout conversion and tensor copy time is model-level overhead, often caused by repeated .to(), non-contiguous layouts, or masks/caches rebuilt on the wrong device.",
+              "risk": 0.1,
+              "strategy_phase": "model_cleanup",
+              "strategy_priority": 0,
+              "strategy_target": "copy_cast_cleanup",
+              "suggested_action": "Align dtype/device/layout at module boundaries; cache masks, cos/sin and constants on NPU; remove repeated .to()/contiguous()/copy paths before writing new kernels.",
+              "tags": [
+                "copy_cast_cleanup",
+                "copy_cast",
+                "dtype_policy",
+                "layout_cleanup",
+                "memory"
+              ],
+              "target": "copy_cast",
+              "tool_hooks": [
+                "tools.profile",
+                "tools.verify"
+              ],
+              "unlocks": []
+            },
+            "candidate_id": "memory.copy_cast_cleanup",
+            "expected_gain": 0.029929153846153855,
+            "family": "copy_cast_cleanup",
+            "id": "copy_cast_cleanup:memory.copy_cast_cleanup",
+            "rank": 0,
+            "reason": "choose memory.copy_cast_cleanup: bottleneck=copy_cast, severity=0.130, confidence=0.88, candidate_tags=copy_cast_cleanup,dtype_policy,layout_cleanup, expected_gain=0.030, score=0.112, evidence=copy/cast ratio=12.97%; aclnnCast_CastAiCore_Cast; aclnnInplaceCopy_TransposeAiCore_Transpose",
+            "score": 0.11192915384615384
+          }
+        ]
+      },
+      "id": "combo_bb11d65e",
+      "rank": 0,
+      "reason": "choose combination beam_580225d1: variants=memory.copy_cast_cleanup(family=copy_cast_cleanup, expected_gain=0.030, score=0.112), expected_gain=0.030, score=0.112",
+      "rejected": [],
+      "truncated": false
+    },
+    "experiment_kind": "variant",
+    "plan_handle": {
+      "handles": [
+        {
+          "action_id": "memory.copy_cast_cleanup",
+          "artifacts": {
+            "apply_command": "git apply --whitespace=nowarn /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/actions/memory.copy_cast_cleanup/applied.patch",
+            "apply_cwd": "/mnt/model/experiments/users/test7_1/cb/autokernel",
+            "backup_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/actions/memory.copy_cast_cleanup/backups",
+            "check_command": "git apply --check --whitespace=nowarn /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/actions/memory.copy_cast_cleanup/applied.patch",
+            "modified_files": "autokernel_runtime_patches/memory_copy_cast_cleanup.py",
+            "patch_file": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/actions/memory.copy_cast_cleanup/applied.patch",
+            "patch_manifest": "apply/actions/memory_copy_cast_cleanup/patch_manifest.json",
+            "patch_manifest_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_b241ba9a_memory_copy_cast_cleanup/apply/actions/memory_copy_cast_cleanup/patch_manifest.json",
+            "patch_sha256": "bfe6a09a08eeb40d5a26cc03156d8f93adaaba32a4a66a0807a95ec21095230b",
+            "patch_snapshot_status": "archived",
+            "recorded_patch": "apply/actions/memory_copy_cast_cleanup/patch.patch",
+            "recorded_patch_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_b241ba9a_memory_copy_cast_cleanup/apply/actions/memory_copy_cast_cleanup/patch.patch",
+            "repo_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel",
+            "source_patch": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/patches/available/memory.copy_cast_cleanup.patch"
+          },
+          "candidate_id": "memory.copy_cast_cleanup",
+          "final_status": "kept",
+          "message": "copy/cast cleanup patch applied",
+          "patch_plan": {
+            "commands": [
+              [
+                "git",
+                "apply",
+                "--whitespace=nowarn",
+                "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/actions/memory.copy_cast_cleanup/applied.patch"
+              ]
+            ],
+            "description": "Applied explicit copy/cast cleanup patch.",
+            "files": [
+              "/mnt/model/experiments/users/test7_1/cb/autokernel/autokernel_runtime_patches/memory_copy_cast_cleanup.py"
+            ],
+            "target": "copy_cast"
+          },
+          "reversible": true,
+          "status": "applied"
+        }
+      ],
+      "plan_id": "plan_233e5f2c"
+    },
+    "primary_metric": "latency_s",
+    "recorded_phase": "05_record_and_finish",
+    "variant_ids": [
+      "copy_cast_cleanup:memory.copy_cast_cleanup"
+    ],
+    "variants": [
+      {
+        "candidate": {
+          "action_id": "memory.copy_cast_cleanup",
+          "category": "memory",
+          "conflicts": [],
+          "cost": 0.2,
+          "dependencies": [],
+          "expected_local_speedup": 1.3,
+          "id": "memory.copy_cast_cleanup",
+          "match_tokens": [
+            "aten::to",
+            "aten::_to_copy",
+            "aten::copy_",
+            "aclnnCast",
+            "npu::_npu_dtype_cast",
+            "acl_memcpy_device_to_device",
+            "aclnnInplaceCopy"
+          ],
+          "name": "Copy/Cast Cleanup",
+          "op_level_drilldown": false,
+          "phase": "e2e",
+          "prerequisites": [
+            "device:npu"
+          ],
+          "rationale": "dtype/device/layout conversion and tensor copy time is model-level overhead, often caused by repeated .to(), non-contiguous layouts, or masks/caches rebuilt on the wrong device.",
+          "risk": 0.1,
+          "strategy_phase": "model_cleanup",
+          "strategy_priority": 0,
+          "strategy_target": "copy_cast_cleanup",
+          "suggested_action": "Align dtype/device/layout at module boundaries; cache masks, cos/sin and constants on NPU; remove repeated .to()/contiguous()/copy paths before writing new kernels.",
+          "tags": [
+            "copy_cast_cleanup",
+            "copy_cast",
+            "dtype_policy",
+            "layout_cleanup",
+            "memory"
+          ],
+          "target": "copy_cast",
+          "tool_hooks": [
+            "tools.profile",
+            "tools.verify"
+          ],
+          "unlocks": []
+        },
+        "candidate_id": "memory.copy_cast_cleanup",
+        "expected_gain": 0.029929153846153855,
+        "family": "copy_cast_cleanup",
+        "id": "copy_cast_cleanup:memory.copy_cast_cleanup",
+        "rank": 0,
+        "reason": "choose memory.copy_cast_cleanup: bottleneck=copy_cast, severity=0.130, confidence=0.88, candidate_tags=copy_cast_cleanup,dtype_policy,layout_cleanup, expected_gain=0.030, score=0.112, evidence=copy/cast ratio=12.97%; aclnnCast_CastAiCore_Cast; aclnnInplaceCopy_TransposeAiCore_Transpose",
+        "score": 0.11192915384615384
+      }
+    ],
+    "verification_command": "python -m model_level_pipeline.tools.source_patch_verify --module transformers --class-name AutoModelForCausalLM --pretrained /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/models/yi_6b --input-shape 1,128 --dtype bfloat16 --device npu --workspace /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/verify_workspace --dataset-path /mnt/model/experiments/users/test7_1/cb/autokernel/data/prompts_real.jsonl --prompt-field prompt --max-samples 1 --max-input-tokens 128 --disable-env AUTOKERNEL_DISABLE_COPY_CAST_CLEANUP_PATCH=1"
+  },
+  "before_metrics": {
+    "cosine": {
+      "direction": "higher_is_better",
+      "name": "cosine",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 1.0
+    },
+    "latency_s": {
+      "direction": "lower_is_better",
+      "name": "latency_s",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "s",
+      "value": 0.044536
+    }
+  },
+  "candidate_ids": [
+    "memory.copy_cast_cleanup"
+  ],
+  "correctness_metrics": {
+    "max_abs_error": {
+      "direction": "lower_is_better",
+      "name": "max_abs_error",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 0.0
+    },
+    "mean_abs_error": {
+      "direction": "lower_is_better",
+      "name": "mean_abs_error",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 0.0
+    }
+  },
+  "correctness_pass": true,
+  "error": null,
+  "experiment_id": "exp_b241ba9a",
+  "failure_scope": null,
+  "failure_stage": null,
+  "measure_error": null,
+  "retryable": false,
+  "revert_error": null,
+  "verdict": "keep",
+  "verdict_reason": "latency_s improved by 0.0187, required 0.0000"
+}

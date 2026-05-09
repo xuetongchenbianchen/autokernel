@@ -1,0 +1,207 @@
+{
+  "beam_state": {
+    "candidate_ids": [
+      "attention.mask_cache"
+    ],
+    "expected_gain": 0.03713466666666665,
+    "families": [
+      "attention"
+    ],
+    "id": "beam_0f3bf4e2",
+    "parent_id": null,
+    "score": 0.06913466666666664,
+    "variant_ids": [
+      "attention:attention.mask_cache"
+    ],
+    "variants": [
+      {
+        "candidate": {
+          "action_id": "attention.mask_cache",
+          "category": "attention",
+          "conflicts": [],
+          "cost": 0.2,
+          "dependencies": [],
+          "expected_local_speedup": 1.2,
+          "id": "attention.mask_cache",
+          "match_tokens": [],
+          "name": "Attention Mask Cache",
+          "op_level_drilldown": false,
+          "phase": "e2e",
+          "prerequisites": [
+            "device:npu"
+          ],
+          "rationale": "",
+          "risk": 0.15,
+          "strategy_phase": "",
+          "strategy_priority": 5,
+          "strategy_target": "",
+          "suggested_action": "",
+          "tags": [
+            "mask_cache",
+            "attention_layout",
+            "copy_cast_cleanup",
+            "attention"
+          ],
+          "target": "attention",
+          "tool_hooks": [],
+          "unlocks": []
+        },
+        "candidate_id": "attention.mask_cache",
+        "expected_gain": 0.037134666666666656,
+        "family": "attention",
+        "id": "attention:attention.mask_cache",
+        "rank": 0,
+        "reason": "choose attention.mask_cache: bottleneck=attention, severity=0.223, confidence=0.78, candidate_tags=fused_attention,attention_layout,graph_fusion,torch_compile, expected_gain=0.037, score=0.069, evidence=attention ratio=22.28%; aclnnFlashAttentionScore_FlashAttentionScore_FlashAttentionScore",
+        "score": 0.06913466666666664
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "action_id": "attention.mask_cache",
+      "category": "attention",
+      "conflicts": [],
+      "cost": 0.2,
+      "dependencies": [],
+      "expected_local_speedup": 1.2,
+      "id": "attention.mask_cache",
+      "match_tokens": [],
+      "name": "Attention Mask Cache",
+      "op_level_drilldown": false,
+      "phase": "e2e",
+      "prerequisites": [
+        "device:npu"
+      ],
+      "rationale": "",
+      "risk": 0.15,
+      "strategy_phase": "",
+      "strategy_priority": 5,
+      "strategy_target": "",
+      "suggested_action": "",
+      "tags": [
+        "mask_cache",
+        "attention_layout",
+        "copy_cast_cleanup",
+        "attention"
+      ],
+      "target": "attention",
+      "tool_hooks": [],
+      "unlocks": []
+    }
+  ],
+  "combination": {
+    "beam_state": {
+      "candidate_ids": [
+        "attention.mask_cache"
+      ],
+      "expected_gain": 0.03713466666666665,
+      "families": [
+        "attention"
+      ],
+      "id": "beam_0f3bf4e2",
+      "parent_id": null,
+      "score": 0.06913466666666664,
+      "variant_ids": [
+        "attention:attention.mask_cache"
+      ],
+      "variants": [
+        {
+          "candidate": {
+            "action_id": "attention.mask_cache",
+            "category": "attention",
+            "conflicts": [],
+            "cost": 0.2,
+            "dependencies": [],
+            "expected_local_speedup": 1.2,
+            "id": "attention.mask_cache",
+            "match_tokens": [],
+            "name": "Attention Mask Cache",
+            "op_level_drilldown": false,
+            "phase": "e2e",
+            "prerequisites": [
+              "device:npu"
+            ],
+            "rationale": "",
+            "risk": 0.15,
+            "strategy_phase": "",
+            "strategy_priority": 5,
+            "strategy_target": "",
+            "suggested_action": "",
+            "tags": [
+              "mask_cache",
+              "attention_layout",
+              "copy_cast_cleanup",
+              "attention"
+            ],
+            "target": "attention",
+            "tool_hooks": [],
+            "unlocks": []
+          },
+          "candidate_id": "attention.mask_cache",
+          "expected_gain": 0.037134666666666656,
+          "family": "attention",
+          "id": "attention:attention.mask_cache",
+          "rank": 0,
+          "reason": "choose attention.mask_cache: bottleneck=attention, severity=0.223, confidence=0.78, candidate_tags=fused_attention,attention_layout,graph_fusion,torch_compile, expected_gain=0.037, score=0.069, evidence=attention ratio=22.28%; aclnnFlashAttentionScore_FlashAttentionScore_FlashAttentionScore",
+          "score": 0.06913466666666664
+        }
+      ]
+    },
+    "id": "combo_d3ce5d21",
+    "rank": 0,
+    "reason": "choose combination beam_0f3bf4e2: variants=attention.mask_cache(family=attention, expected_gain=0.037, score=0.069), expected_gain=0.037, score=0.069",
+    "rejected": [],
+    "truncated": false
+  },
+  "expected_cost": 0.2,
+  "expected_gain": 0.03713466666666665,
+  "expected_risk": 0.15,
+  "experiment_kind": "variant",
+  "id": "plan_b0fc337b",
+  "reason": "choose combination beam_0f3bf4e2: variants=attention.mask_cache(family=attention, expected_gain=0.037, score=0.069), expected_gain=0.037, score=0.069",
+  "variant_ids": [
+    "attention:attention.mask_cache"
+  ],
+  "variants": [
+    {
+      "candidate": {
+        "action_id": "attention.mask_cache",
+        "category": "attention",
+        "conflicts": [],
+        "cost": 0.2,
+        "dependencies": [],
+        "expected_local_speedup": 1.2,
+        "id": "attention.mask_cache",
+        "match_tokens": [],
+        "name": "Attention Mask Cache",
+        "op_level_drilldown": false,
+        "phase": "e2e",
+        "prerequisites": [
+          "device:npu"
+        ],
+        "rationale": "",
+        "risk": 0.15,
+        "strategy_phase": "",
+        "strategy_priority": 5,
+        "strategy_target": "",
+        "suggested_action": "",
+        "tags": [
+          "mask_cache",
+          "attention_layout",
+          "copy_cast_cleanup",
+          "attention"
+        ],
+        "target": "attention",
+        "tool_hooks": [],
+        "unlocks": []
+      },
+      "candidate_id": "attention.mask_cache",
+      "expected_gain": 0.037134666666666656,
+      "family": "attention",
+      "id": "attention:attention.mask_cache",
+      "rank": 0,
+      "reason": "choose attention.mask_cache: bottleneck=attention, severity=0.223, confidence=0.78, candidate_tags=fused_attention,attention_layout,graph_fusion,torch_compile, expected_gain=0.037, score=0.069, evidence=attention ratio=22.28%; aclnnFlashAttentionScore_FlashAttentionScore_FlashAttentionScore",
+      "score": 0.06913466666666664
+    }
+  ]
+}

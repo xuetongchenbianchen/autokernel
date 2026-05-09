@@ -1,0 +1,356 @@
+{
+  "after_metrics": {
+    "cosine": {
+      "direction": "higher_is_better",
+      "name": "cosine",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 1.0
+    },
+    "latency_s": {
+      "direction": "lower_is_better",
+      "name": "latency_s",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "s",
+      "value": 0.02186
+    }
+  },
+  "after_metrics_source": null,
+  "after_metrics_valid": true,
+  "analysis_after_error": null,
+  "artifacts": {
+    "after_analysis_source": {
+      "experiments_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/current/after_run_artifacts/experiments",
+      "optimization_result_path": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/current/after_run_artifacts/optimization_result.json",
+      "profile_report_path": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/current/after_run_artifacts/profile_report.json",
+      "run_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/current/after_run_artifacts",
+      "stage": "unknown"
+    },
+    "analysis_sources": {
+      "after": {
+        "analysis_source": "after/analysis_source.json",
+        "analysis_source_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_67d21ad8_operator_fused_swiglu/after/analysis_source.json",
+        "run_artifacts_manifest": "after/run_artifacts/manifest.json",
+        "run_artifacts_manifest_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_67d21ad8_operator_fused_swiglu/after/run_artifacts/manifest.json"
+      },
+      "before": {
+        "analysis_source": "before/analysis_source.json",
+        "analysis_source_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_67d21ad8_operator_fused_swiglu/before/analysis_source.json",
+        "run_artifacts_manifest": "before/run_artifacts/manifest.json",
+        "run_artifacts_manifest_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_67d21ad8_operator_fused_swiglu/before/run_artifacts/manifest.json"
+      }
+    },
+    "automation_phase": "05_record_and_finish",
+    "beam_state": {
+      "candidate_ids": [
+        "operator.fused_swiglu"
+      ],
+      "expected_gain": 0.33299270967741934,
+      "families": [
+        "swiglu_fusion"
+      ],
+      "id": "beam_dd903bc1",
+      "parent_id": null,
+      "score": 0.32499270967741933,
+      "variant_ids": [
+        "swiglu_fusion:operator.fused_swiglu"
+      ],
+      "variants": [
+        {
+          "candidate": {
+            "action_id": "operator.fused_swiglu",
+            "category": "operator",
+            "conflicts": [],
+            "cost": 0.25,
+            "dependencies": [],
+            "expected_local_speedup": 1.55,
+            "id": "operator.fused_swiglu",
+            "match_tokens": [
+              "npu_swiglu",
+              "swiglu",
+              "aten::silu",
+              "aclnnSilu",
+              "aten::cat",
+              "aclnnCat",
+              "aten::mul",
+              "aclnnMul"
+            ],
+            "name": "Fused SwiGLU",
+            "op_level_drilldown": true,
+            "phase": "e2e",
+            "prerequisites": [
+              "device:npu"
+            ],
+            "rationale": "MLP/SwiGLU hotspots usually come from silu+mul and gate/up concatenation or split/cat overhead around fused paths.",
+            "risk": 0.2,
+            "strategy_phase": "operator_fusion",
+            "strategy_priority": 3,
+            "strategy_target": "swiglu_fusion",
+            "suggested_action": "Prefer torch_npu.npu_swiglu, reduce cat/split traffic, and consider grouped gate/up projection only after model-level trace confirms the cost.",
+            "tags": [
+              "fused_swiglu",
+              "swiglu",
+              "module_rewrite_mlp",
+              "operator_fusion"
+            ],
+            "target": "swiglu",
+            "tool_hooks": [
+              "operator.drilldown.extract",
+              "operator.drilldown.bench",
+              "tools.verify"
+            ],
+            "unlocks": []
+          },
+          "candidate_id": "operator.fused_swiglu",
+          "expected_gain": 0.33299270967741934,
+          "family": "swiglu_fusion",
+          "id": "swiglu_fusion:operator.fused_swiglu",
+          "rank": 0,
+          "reason": "choose operator.fused_swiglu: bottleneck=op_level_kernel, severity=0.938, confidence=0.68, candidate_tags=custom_kernel,op_replacement,tensor_parallel, expected_gain=0.333, score=0.325, evidence=matmul/op-level ratio=93.84%; aclnnMatmul_MatMulCommon_MatMulV2; aclnnMatmul_MulAiCore_Mul",
+          "score": 0.32499270967741933
+        }
+      ]
+    },
+    "before_analysis_source": {
+      "experiments_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/baseline/run_artifacts/experiments",
+      "optimization_result_path": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/baseline/run_artifacts/optimization_result.json",
+      "profile_report_path": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/baseline/run_artifacts/profile_report.json",
+      "run_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/baseline/run_artifacts",
+      "stage": "unknown"
+    },
+    "combination": {
+      "beam_state": {
+        "candidate_ids": [
+          "operator.fused_swiglu"
+        ],
+        "expected_gain": 0.33299270967741934,
+        "families": [
+          "swiglu_fusion"
+        ],
+        "id": "beam_dd903bc1",
+        "parent_id": null,
+        "score": 0.32499270967741933,
+        "variant_ids": [
+          "swiglu_fusion:operator.fused_swiglu"
+        ],
+        "variants": [
+          {
+            "candidate": {
+              "action_id": "operator.fused_swiglu",
+              "category": "operator",
+              "conflicts": [],
+              "cost": 0.25,
+              "dependencies": [],
+              "expected_local_speedup": 1.55,
+              "id": "operator.fused_swiglu",
+              "match_tokens": [
+                "npu_swiglu",
+                "swiglu",
+                "aten::silu",
+                "aclnnSilu",
+                "aten::cat",
+                "aclnnCat",
+                "aten::mul",
+                "aclnnMul"
+              ],
+              "name": "Fused SwiGLU",
+              "op_level_drilldown": true,
+              "phase": "e2e",
+              "prerequisites": [
+                "device:npu"
+              ],
+              "rationale": "MLP/SwiGLU hotspots usually come from silu+mul and gate/up concatenation or split/cat overhead around fused paths.",
+              "risk": 0.2,
+              "strategy_phase": "operator_fusion",
+              "strategy_priority": 3,
+              "strategy_target": "swiglu_fusion",
+              "suggested_action": "Prefer torch_npu.npu_swiglu, reduce cat/split traffic, and consider grouped gate/up projection only after model-level trace confirms the cost.",
+              "tags": [
+                "fused_swiglu",
+                "swiglu",
+                "module_rewrite_mlp",
+                "operator_fusion"
+              ],
+              "target": "swiglu",
+              "tool_hooks": [
+                "operator.drilldown.extract",
+                "operator.drilldown.bench",
+                "tools.verify"
+              ],
+              "unlocks": []
+            },
+            "candidate_id": "operator.fused_swiglu",
+            "expected_gain": 0.33299270967741934,
+            "family": "swiglu_fusion",
+            "id": "swiglu_fusion:operator.fused_swiglu",
+            "rank": 0,
+            "reason": "choose operator.fused_swiglu: bottleneck=op_level_kernel, severity=0.938, confidence=0.68, candidate_tags=custom_kernel,op_replacement,tensor_parallel, expected_gain=0.333, score=0.325, evidence=matmul/op-level ratio=93.84%; aclnnMatmul_MatMulCommon_MatMulV2; aclnnMatmul_MulAiCore_Mul",
+            "score": 0.32499270967741933
+          }
+        ]
+      },
+      "id": "combo_81820cc5",
+      "rank": 0,
+      "reason": "choose combination beam_dd903bc1: variants=operator.fused_swiglu(family=swiglu_fusion, expected_gain=0.333, score=0.325), expected_gain=0.333, score=0.325",
+      "rejected": [],
+      "truncated": false
+    },
+    "experiment_kind": "variant",
+    "plan_handle": {
+      "handles": [
+        {
+          "action_id": "operator.fused_swiglu",
+          "artifacts": {
+            "apply_command": "git apply --whitespace=nowarn /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/actions/operator.fused_swiglu/applied.patch",
+            "apply_cwd": "/mnt/model/experiments/users/test7_1/cb/autokernel",
+            "backup_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/actions/operator.fused_swiglu/backups",
+            "check_command": "git apply --check --whitespace=nowarn /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/actions/operator.fused_swiglu/applied.patch",
+            "modified_files": "autokernel_runtime_patches/operator_fused_swiglu.py",
+            "patch_file": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/actions/operator.fused_swiglu/applied.patch",
+            "patch_manifest": "apply/actions/operator_fused_swiglu/patch_manifest.json",
+            "patch_manifest_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_67d21ad8_operator_fused_swiglu/apply/actions/operator_fused_swiglu/patch_manifest.json",
+            "patch_sha256": "3b5584c149bf7eb234c8fe4a54eec0b464c993d7274d84ac04fcea7a5c70d98e",
+            "patch_snapshot_status": "archived",
+            "recorded_patch": "apply/actions/operator_fused_swiglu/patch.patch",
+            "recorded_patch_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_67d21ad8_operator_fused_swiglu/apply/actions/operator_fused_swiglu/patch.patch",
+            "repo_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel",
+            "source_patch": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/patches/available/operator.fused_swiglu.patch"
+          },
+          "candidate_id": "operator.fused_swiglu",
+          "final_status": "kept",
+          "message": "fused SwiGLU patch applied",
+          "patch_plan": {
+            "commands": [
+              [
+                "git",
+                "apply",
+                "--whitespace=nowarn",
+                "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/actions/operator.fused_swiglu/applied.patch"
+              ]
+            ],
+            "description": "Applied explicit fused SwiGLU patch.",
+            "files": [
+              "/mnt/model/experiments/users/test7_1/cb/autokernel/autokernel_runtime_patches/operator_fused_swiglu.py"
+            ],
+            "target": "swiglu"
+          },
+          "reversible": true,
+          "status": "applied"
+        }
+      ],
+      "plan_id": "plan_9db00554"
+    },
+    "primary_metric": "latency_s",
+    "recorded_phase": "05_record_and_finish",
+    "variant_ids": [
+      "swiglu_fusion:operator.fused_swiglu"
+    ],
+    "variants": [
+      {
+        "candidate": {
+          "action_id": "operator.fused_swiglu",
+          "category": "operator",
+          "conflicts": [],
+          "cost": 0.25,
+          "dependencies": [],
+          "expected_local_speedup": 1.55,
+          "id": "operator.fused_swiglu",
+          "match_tokens": [
+            "npu_swiglu",
+            "swiglu",
+            "aten::silu",
+            "aclnnSilu",
+            "aten::cat",
+            "aclnnCat",
+            "aten::mul",
+            "aclnnMul"
+          ],
+          "name": "Fused SwiGLU",
+          "op_level_drilldown": true,
+          "phase": "e2e",
+          "prerequisites": [
+            "device:npu"
+          ],
+          "rationale": "MLP/SwiGLU hotspots usually come from silu+mul and gate/up concatenation or split/cat overhead around fused paths.",
+          "risk": 0.2,
+          "strategy_phase": "operator_fusion",
+          "strategy_priority": 3,
+          "strategy_target": "swiglu_fusion",
+          "suggested_action": "Prefer torch_npu.npu_swiglu, reduce cat/split traffic, and consider grouped gate/up projection only after model-level trace confirms the cost.",
+          "tags": [
+            "fused_swiglu",
+            "swiglu",
+            "module_rewrite_mlp",
+            "operator_fusion"
+          ],
+          "target": "swiglu",
+          "tool_hooks": [
+            "operator.drilldown.extract",
+            "operator.drilldown.bench",
+            "tools.verify"
+          ],
+          "unlocks": []
+        },
+        "candidate_id": "operator.fused_swiglu",
+        "expected_gain": 0.33299270967741934,
+        "family": "swiglu_fusion",
+        "id": "swiglu_fusion:operator.fused_swiglu",
+        "rank": 0,
+        "reason": "choose operator.fused_swiglu: bottleneck=op_level_kernel, severity=0.938, confidence=0.68, candidate_tags=custom_kernel,op_replacement,tensor_parallel, expected_gain=0.333, score=0.325, evidence=matmul/op-level ratio=93.84%; aclnnMatmul_MatMulCommon_MatMulV2; aclnnMatmul_MulAiCore_Mul",
+        "score": 0.32499270967741933
+      }
+    ],
+    "verification_command": "python -m model_level_pipeline.tools.source_patch_verify --module transformers --class-name AutoModelForCausalLM --pretrained /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/models/yi_6b --input-shape 1,128 --dtype bfloat16 --device npu --workspace /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/verify_workspace --dataset-path /mnt/model/experiments/users/test7_1/cb/autokernel/data/prompts_real.jsonl --prompt-field prompt --max-samples 1 --max-input-tokens 128 --disable-env AUTOKERNEL_DISABLE_NPU_SWIGLU_PATCH=1"
+  },
+  "before_metrics": {
+    "cosine": {
+      "direction": "higher_is_better",
+      "name": "cosine",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 1.0
+    },
+    "latency_s": {
+      "direction": "lower_is_better",
+      "name": "latency_s",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "s",
+      "value": 0.022350000000000002
+    }
+  },
+  "candidate_ids": [
+    "operator.fused_swiglu"
+  ],
+  "correctness_metrics": {
+    "max_abs_error": {
+      "direction": "lower_is_better",
+      "name": "max_abs_error",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 0.0
+    },
+    "mean_abs_error": {
+      "direction": "lower_is_better",
+      "name": "mean_abs_error",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 0.0
+    }
+  },
+  "correctness_pass": true,
+  "error": null,
+  "experiment_id": "exp_67d21ad8",
+  "failure_scope": null,
+  "failure_stage": null,
+  "measure_error": null,
+  "retryable": false,
+  "revert_error": null,
+  "verdict": "keep",
+  "verdict_reason": "latency_s improved by 0.0219, required 0.0000"
+}

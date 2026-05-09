@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "producer": "model_level_pipeline.tools.profile",
+  "profiler_output_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/current/after_run_artifacts/npu_profiler",
+  "profile_report": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/current/after_run_artifacts/profile_report.json",
+  "capture": {
+    "profiler_level": "L0",
+    "analysis_preset": "standard",
+    "record_shapes": null,
+    "export_trace": false,
+    "profile_iters": 1,
+    "skip_first": 0
+  },
+  "profiler_info": [
+    "node-30-7_3869080_20260509160553504_ascend_pt/profiler_info.json",
+    "node-30-7_3904376_20260509161021069_ascend_pt/profiler_info.json",
+    "node-30-7_3962971_20260509161236921_ascend_pt/profiler_info.json"
+  ],
+  "anomaly_analysis": {
+    "required_by_skill": [
+      "kernel_details",
+      "op_summary",
+      "trace_view"
+    ],
+    "artifacts": {
+      "kernel_details": [
+        "node-30-7_3869080_20260509160553504_ascend_pt/ASCEND_PROFILER_OUTPUT/kernel_details.csv",
+        "node-30-7_3904376_20260509161021069_ascend_pt/ASCEND_PROFILER_OUTPUT/kernel_details.csv",
+        "node-30-7_3962971_20260509161236921_ascend_pt/ASCEND_PROFILER_OUTPUT/kernel_details.csv"
+      ],
+      "op_summary": [],
+      "trace_view": [
+        "node-30-7_3869080_20260509160553504_ascend_pt/ASCEND_PROFILER_OUTPUT/trace_view.json",
+        "node-30-7_3904376_20260509161021069_ascend_pt/ASCEND_PROFILER_OUTPUT/trace_view.json",
+        "node-30-7_3962971_20260509161236921_ascend_pt/ASCEND_PROFILER_OUTPUT/trace_view.json"
+      ],
+      "communication": []
+    }
+  },
+  "readiness": {
+    "anomaly_ready": false,
+    "anomaly_missing": [
+      "op_summary"
+    ]
+  },
+  "recommendations": [
+    "For ascend-profiling-anomaly, rerun with --analysis-preset anomaly or --profiler-level L1 --record-shapes."
+  ]
+}

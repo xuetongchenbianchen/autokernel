@@ -1,0 +1,130 @@
+{
+  "experiment": "before_profile",
+  "profile_report": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/baseline/run_artifacts/profile_report.json",
+  "trace_summary": {
+    "top_ops_ms": [
+      {
+        "name": "aclnnMatmul_MatMulCommon_MatMulV2",
+        "duration_ms": 31.407
+      },
+      {
+        "name": "aclnnFlashAttentionScore_FlashAttentionScore_FlashAttentionScore",
+        "duration_ms": 7.433
+      },
+      {
+        "name": "aclnnMul_MulAiCore_Mul",
+        "duration_ms": 5.289
+      },
+      {
+        "name": "aclnnMul_TransposeAiCore_Transpose",
+        "duration_ms": 3.431
+      },
+      {
+        "name": "aclnnCast_CastAiCore_Cast",
+        "duration_ms": 2.644
+      },
+      {
+        "name": "aclnnTriu_Triu_Triu",
+        "duration_ms": 2.551
+      },
+      {
+        "name": "aclnnAdd_AddAiCore_Add",
+        "duration_ms": 2.11
+      },
+      {
+        "name": "aclnnPowTensorScalar_PowsAiCore_Pows",
+        "duration_ms": 1.961
+      },
+      {
+        "name": "aclnnInplaceCopy_TransposeAiCore_Transpose",
+        "duration_ms": 1.638
+      },
+      {
+        "name": "aclnnCat_TransposeAiCore_Transpose",
+        "duration_ms": 1.402
+      },
+      {
+        "name": "aclnnMean_ReduceMeanAiCore_ReduceMean",
+        "duration_ms": 1.366
+      },
+      {
+        "name": "aclnnInplaceOne_OnesLikeAiCore_OnesLike",
+        "duration_ms": 1.361
+      },
+      {
+        "name": "aclnnNeg_AsStridedAiCore_AsStrided",
+        "duration_ms": 0.848
+      },
+      {
+        "name": "aclnnSilu_SiluAiCore_Swish",
+        "duration_ms": 0.824
+      },
+      {
+        "name": "aclnnCat_AsStridedAiCore_AsStrided",
+        "duration_ms": 0.698
+      },
+      {
+        "name": "aclnnCat_ConcatD_ConcatD",
+        "duration_ms": 0.654
+      },
+      {
+        "name": "aclnnNeg_NegAiCore_Neg",
+        "duration_ms": 0.592
+      },
+      {
+        "name": "aclnnAdds_AddAiCore_Add",
+        "duration_ms": 0.234
+      },
+      {
+        "name": "aclnnRsqrt_RsqrtAiCore_Rsqrt",
+        "duration_ms": 0.197
+      },
+      {
+        "name": "aclnnArange_ArangeAiCore_Range",
+        "duration_ms": 0.029
+      },
+      {
+        "name": "aclnnMatmul_MulAiCore_Mul",
+        "duration_ms": 0.02
+      },
+      {
+        "name": "aclnnEmbedding_GatherV2AiCore_GatherV2",
+        "duration_ms": 0.011
+      },
+      {
+        "name": "aclnnMuls_MulAiCore_Mul",
+        "duration_ms": 0.008
+      },
+      {
+        "name": "aclnnCos_CosAiCore_Cos",
+        "duration_ms": 0.007
+      },
+      {
+        "name": "aclnnSin_SinAiCore_Sin",
+        "duration_ms": 0.007
+      }
+    ],
+    "selected_ops_ms": {
+      "aclnnMatmul_MatMulCommon_MatMulV2": 31.407,
+      "aclnnFlashAttentionScore_FlashAttentionScore_FlashAttentionScore": 7.433,
+      "aclnnMul_MulAiCore_Mul": 5.289,
+      "aclnnMul_TransposeAiCore_Transpose": 3.431,
+      "aclnnCast_CastAiCore_Cast": 2.644,
+      "aclnnTriu_Triu_Triu": 2.551,
+      "aclnnAdd_AddAiCore_Add": 2.11,
+      "aclnnPowTensorScalar_PowsAiCore_Pows": 1.961,
+      "aclnnInplaceCopy_TransposeAiCore_Transpose": 1.638,
+      "aclnnCat_TransposeAiCore_Transpose": 1.402,
+      "aclnnMean_ReduceMeanAiCore_ReduceMean": 1.366,
+      "aclnnInplaceOne_OnesLikeAiCore_OnesLike": 1.361,
+      "aclnnNeg_AsStridedAiCore_AsStrided": 0.848,
+      "aclnnSilu_SiluAiCore_Swish": 0.824,
+      "aclnnCat_AsStridedAiCore_AsStrided": 0.698,
+      "aclnnCat_ConcatD_ConcatD": 0.654,
+      "aclnnNeg_NegAiCore_Neg": 0.592,
+      "aclnnAdds_AddAiCore_Add": 0.234,
+      "aclnnRsqrt_RsqrtAiCore_Rsqrt": 0.197,
+      "aclnnArange_ArangeAiCore_Range": 0.029
+    }
+  }
+}

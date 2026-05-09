@@ -1,0 +1,30 @@
+{
+  "id": "exp_a9b1628d",
+  "parent_state_id": "root",
+  "plan": {
+    "beam_state": null,
+    "candidates": [],
+    "combination": null,
+    "expected_cost": 0.0,
+    "expected_gain": 0.0,
+    "expected_risk": 0.0,
+    "experiment_kind": "candidate",
+    "id": "baseline",
+    "reason": "baseline profile",
+    "variant_ids": [],
+    "variants": []
+  },
+  "result": null,
+  "scenario": {
+    "batch_size": 1,
+    "device": "npu",
+    "dtype": "bfloat16",
+    "input_len": 128,
+    "model_name": "01-ai/Yi-6B",
+    "output_len": 1,
+    "pp_size": 1,
+    "tp_size": 1
+  },
+  "status": "created",
+  "workspace": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/experiments/exp_a9b1628d"
+}

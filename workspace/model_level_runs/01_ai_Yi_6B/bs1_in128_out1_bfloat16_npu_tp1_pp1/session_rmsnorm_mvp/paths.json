@@ -1,0 +1,34 @@
+{
+  "baseline": {
+    "analysis": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/baseline/analysis.json",
+    "dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/baseline",
+    "run_artifacts": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/baseline/run_artifacts"
+  },
+  "current": {
+    "dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/current",
+    "latest_analysis": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/current/latest_analysis.json",
+    "latest_experiment": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/current/latest_experiment.json",
+    "latest_plan": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/current/latest_plan.json",
+    "state": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/current/state.json"
+  },
+  "experiments": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/experiments",
+  "model_slug": "01_ai_Yi_6B",
+  "patches": {
+    "applied": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/patches/applied",
+    "available": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/patches/available",
+    "dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/patches"
+  },
+  "paths_json": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/paths.json",
+  "reports": {
+    "dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/reports",
+    "patch_points": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/reports/patch_points.md",
+    "summary": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/reports/summary.md",
+    "timeline": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/reports/timeline.json"
+  },
+  "root": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs",
+  "scenario_slug": "bs1_in128_out1_bfloat16_npu_tp1_pp1",
+  "schema_version": 1,
+  "session_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp",
+  "session_id": "session_rmsnorm_mvp",
+  "session_json": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/session.json"
+}

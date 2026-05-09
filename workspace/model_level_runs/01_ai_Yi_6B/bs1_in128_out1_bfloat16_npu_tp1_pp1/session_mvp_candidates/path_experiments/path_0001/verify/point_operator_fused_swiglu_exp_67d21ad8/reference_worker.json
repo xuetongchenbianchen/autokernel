@@ -1,0 +1,27 @@
+{
+  "output_tensor": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/path_experiments/path_0001/verify/point_operator_fused_swiglu_exp_67d21ad8/reference_output.pt",
+  "output_shape": [
+    1,
+    10,
+    64000
+  ],
+  "dtype": "torch.bfloat16",
+  "dataset": {
+    "path": "/mnt/model/experiments/users/test7_1/cb/autokernel/data/prompts_real.jsonl",
+    "format": "jsonl",
+    "prompt_field": "prompt",
+    "num_prompts": 1,
+    "min_chars": 17,
+    "max_chars": 17,
+    "avg_chars": 17.0,
+    "max_input_tokens": 128,
+    "tokenized_keys": [
+      "attention_mask",
+      "input_ids"
+    ],
+    "input_shape": [
+      1,
+      10
+    ]
+  }
+}

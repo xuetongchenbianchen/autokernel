@@ -1,0 +1,54 @@
+{
+  "metadata": {
+    "candidate_ids": [
+      "attention.mask_cache"
+    ],
+    "dataset_path": "/mnt/model/experiments/users/test7_1/cb/autokernel/data/prompts_real.jsonl",
+    "entrypoint": "real_session_runner_cli",
+    "input_shape": [
+      1,
+      128
+    ],
+    "max_input_tokens": 128,
+    "max_samples": 1,
+    "model_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/models/yi_6b",
+    "model_dir_inspection": {
+      "exists": true,
+      "has_config": true,
+      "missing_weight_files": [],
+      "model_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/models/yi_6b",
+      "tokenizer_files": [
+        "tokenizer.json",
+        "tokenizer.model",
+        "tokenizer_config.json"
+      ],
+      "weight_files": [
+        "pytorch_model.bin.index.json",
+        "pytorch_model-00001-of-00002.bin",
+        "pytorch_model-00002-of-00002.bin"
+      ]
+    },
+    "model_download": {
+      "attempts": [],
+      "command": [],
+      "message": "model directory already exists",
+      "model_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/models/yi_6b",
+      "model_id": "01-ai/Yi-6B",
+      "source": "local",
+      "status": "reused"
+    },
+    "model_path": null,
+    "model_source_type": "local",
+    "output_len": 1,
+    "patch_repo": "/mnt/model/experiments/users/test7_1/cb/autokernel",
+    "profile_mode": "subprocess",
+    "prompt_field": "prompt",
+    "session_mode": "configured_strategy_run",
+    "verify_disable_env": "AUTOKERNEL_DISABLE_ATTENTION_MASK_CACHE_PATCH=1",
+    "verify_mode": "source_patch"
+  },
+  "model_slug": "01_ai_Yi_6B",
+  "scenario_slug": "bs1_in128_out1_bfloat16_npu_tp1_pp1",
+  "schema_version": 1,
+  "session_id": "session_mvp_candidates"
+}

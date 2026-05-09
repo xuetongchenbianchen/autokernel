@@ -1,0 +1,63 @@
+--- a/autokernel_runtime_patches/attention_mask_cache.py
++++ b/autokernel_runtime_patches/attention_mask_cache.py
+@@ -1,2 +1,59 @@
+-"""Placeholder for attention mask cache runtime experiments."""
++"""Patch mask creation for Yi/Llama SDPA prefill where the causal mask can be skipped."""
+ 
++from __future__ import annotations
++
++import os
++
++
++def _enabled(name: str) -> bool:
++    return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
++
++
++def _install() -> None:
++    if _enabled("AUTOKERNEL_DISABLE_ATTENTION_MASK_CACHE_PATCH"):
++        return
++    try:
++        from transformers import masking_utils
++    except Exception:
++        return
++    if getattr(masking_utils, "_autokernel_sdpa_mask_cache_patched", False):
++        return
++    original_sdpa_mask = masking_utils.sdpa_mask
++
++    def _sdpa_mask(*args, **kwargs):
++        if _enabled("AUTOKERNEL_DISABLE_ATTENTION_MASK_CACHE_PATCH"):
++            return original_sdpa_mask(*args, **kwargs)
++        try:
++            attention_mask = kwargs.get("attention_mask")
++            allow_is_causal_skip = bool(kwargs.get("allow_is_causal_skip", True))
++            allow_is_bidirectional_skip = bool(kwargs.get("allow_is_bidirectional_skip", False))
++            local_size = kwargs.get("local_size")
++            if len(args) >= 4:
++                q_length = args[1]
++                kv_length = args[2]
++                kv_offset = args[3]
++            else:
++                q_length = kwargs.get("q_length")
++                kv_length = kwargs.get("kv_length")
++                kv_offset = kwargs.get("kv_offset", 0)
++            if (
++                allow_is_causal_skip
++                and not allow_is_bidirectional_skip
++                and attention_mask is None
++                and local_size is None
++                and isinstance(q_length, int)
++                and isinstance(kv_length, int)
++                and int(kv_offset or 0) == 0
++                and q_length == kv_length
++            ):
++                return None
++        except Exception:
++            pass
++        return original_sdpa_mask(*args, **kwargs)
++
++    masking_utils._autokernel_original_sdpa_mask = original_sdpa_mask
++    masking_utils._autokernel_sdpa_mask_cache_patched = True
++    masking_utils.sdpa_mask = _sdpa_mask
++
++
++_install()

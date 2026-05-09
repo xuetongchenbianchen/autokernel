@@ -1,0 +1,259 @@
+{
+  "beam_state": {
+    "candidate_ids": [
+      "operator.fused_swiglu"
+    ],
+    "expected_gain": 0.33299270967741934,
+    "families": [
+      "swiglu_fusion"
+    ],
+    "id": "beam_dd903bc1",
+    "parent_id": null,
+    "score": 0.32499270967741933,
+    "variant_ids": [
+      "swiglu_fusion:operator.fused_swiglu"
+    ],
+    "variants": [
+      {
+        "candidate": {
+          "action_id": "operator.fused_swiglu",
+          "category": "operator",
+          "conflicts": [],
+          "cost": 0.25,
+          "dependencies": [],
+          "expected_local_speedup": 1.55,
+          "id": "operator.fused_swiglu",
+          "match_tokens": [
+            "npu_swiglu",
+            "swiglu",
+            "aten::silu",
+            "aclnnSilu",
+            "aten::cat",
+            "aclnnCat",
+            "aten::mul",
+            "aclnnMul"
+          ],
+          "name": "Fused SwiGLU",
+          "op_level_drilldown": true,
+          "phase": "e2e",
+          "prerequisites": [
+            "device:npu"
+          ],
+          "rationale": "MLP/SwiGLU hotspots usually come from silu+mul and gate/up concatenation or split/cat overhead around fused paths.",
+          "risk": 0.2,
+          "strategy_phase": "operator_fusion",
+          "strategy_priority": 3,
+          "strategy_target": "swiglu_fusion",
+          "suggested_action": "Prefer torch_npu.npu_swiglu, reduce cat/split traffic, and consider grouped gate/up projection only after model-level trace confirms the cost.",
+          "tags": [
+            "fused_swiglu",
+            "swiglu",
+            "module_rewrite_mlp",
+            "operator_fusion"
+          ],
+          "target": "swiglu",
+          "tool_hooks": [
+            "operator.drilldown.extract",
+            "operator.drilldown.bench",
+            "tools.verify"
+          ],
+          "unlocks": []
+        },
+        "candidate_id": "operator.fused_swiglu",
+        "expected_gain": 0.33299270967741934,
+        "family": "swiglu_fusion",
+        "id": "swiglu_fusion:operator.fused_swiglu",
+        "rank": 0,
+        "reason": "choose operator.fused_swiglu: bottleneck=op_level_kernel, severity=0.938, confidence=0.68, candidate_tags=custom_kernel,op_replacement,tensor_parallel, expected_gain=0.333, score=0.325, evidence=matmul/op-level ratio=93.84%; aclnnMatmul_MatMulCommon_MatMulV2; aclnnMatmul_MulAiCore_Mul",
+        "score": 0.32499270967741933
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "action_id": "operator.fused_swiglu",
+      "category": "operator",
+      "conflicts": [],
+      "cost": 0.25,
+      "dependencies": [],
+      "expected_local_speedup": 1.55,
+      "id": "operator.fused_swiglu",
+      "match_tokens": [
+        "npu_swiglu",
+        "swiglu",
+        "aten::silu",
+        "aclnnSilu",
+        "aten::cat",
+        "aclnnCat",
+        "aten::mul",
+        "aclnnMul"
+      ],
+      "name": "Fused SwiGLU",
+      "op_level_drilldown": true,
+      "phase": "e2e",
+      "prerequisites": [
+        "device:npu"
+      ],
+      "rationale": "MLP/SwiGLU hotspots usually come from silu+mul and gate/up concatenation or split/cat overhead around fused paths.",
+      "risk": 0.2,
+      "strategy_phase": "operator_fusion",
+      "strategy_priority": 3,
+      "strategy_target": "swiglu_fusion",
+      "suggested_action": "Prefer torch_npu.npu_swiglu, reduce cat/split traffic, and consider grouped gate/up projection only after model-level trace confirms the cost.",
+      "tags": [
+        "fused_swiglu",
+        "swiglu",
+        "module_rewrite_mlp",
+        "operator_fusion"
+      ],
+      "target": "swiglu",
+      "tool_hooks": [
+        "operator.drilldown.extract",
+        "operator.drilldown.bench",
+        "tools.verify"
+      ],
+      "unlocks": []
+    }
+  ],
+  "combination": {
+    "beam_state": {
+      "candidate_ids": [
+        "operator.fused_swiglu"
+      ],
+      "expected_gain": 0.33299270967741934,
+      "families": [
+        "swiglu_fusion"
+      ],
+      "id": "beam_dd903bc1",
+      "parent_id": null,
+      "score": 0.32499270967741933,
+      "variant_ids": [
+        "swiglu_fusion:operator.fused_swiglu"
+      ],
+      "variants": [
+        {
+          "candidate": {
+            "action_id": "operator.fused_swiglu",
+            "category": "operator",
+            "conflicts": [],
+            "cost": 0.25,
+            "dependencies": [],
+            "expected_local_speedup": 1.55,
+            "id": "operator.fused_swiglu",
+            "match_tokens": [
+              "npu_swiglu",
+              "swiglu",
+              "aten::silu",
+              "aclnnSilu",
+              "aten::cat",
+              "aclnnCat",
+              "aten::mul",
+              "aclnnMul"
+            ],
+            "name": "Fused SwiGLU",
+            "op_level_drilldown": true,
+            "phase": "e2e",
+            "prerequisites": [
+              "device:npu"
+            ],
+            "rationale": "MLP/SwiGLU hotspots usually come from silu+mul and gate/up concatenation or split/cat overhead around fused paths.",
+            "risk": 0.2,
+            "strategy_phase": "operator_fusion",
+            "strategy_priority": 3,
+            "strategy_target": "swiglu_fusion",
+            "suggested_action": "Prefer torch_npu.npu_swiglu, reduce cat/split traffic, and consider grouped gate/up projection only after model-level trace confirms the cost.",
+            "tags": [
+              "fused_swiglu",
+              "swiglu",
+              "module_rewrite_mlp",
+              "operator_fusion"
+            ],
+            "target": "swiglu",
+            "tool_hooks": [
+              "operator.drilldown.extract",
+              "operator.drilldown.bench",
+              "tools.verify"
+            ],
+            "unlocks": []
+          },
+          "candidate_id": "operator.fused_swiglu",
+          "expected_gain": 0.33299270967741934,
+          "family": "swiglu_fusion",
+          "id": "swiglu_fusion:operator.fused_swiglu",
+          "rank": 0,
+          "reason": "choose operator.fused_swiglu: bottleneck=op_level_kernel, severity=0.938, confidence=0.68, candidate_tags=custom_kernel,op_replacement,tensor_parallel, expected_gain=0.333, score=0.325, evidence=matmul/op-level ratio=93.84%; aclnnMatmul_MatMulCommon_MatMulV2; aclnnMatmul_MulAiCore_Mul",
+          "score": 0.32499270967741933
+        }
+      ]
+    },
+    "id": "combo_81820cc5",
+    "rank": 0,
+    "reason": "choose combination beam_dd903bc1: variants=operator.fused_swiglu(family=swiglu_fusion, expected_gain=0.333, score=0.325), expected_gain=0.333, score=0.325",
+    "rejected": [],
+    "truncated": false
+  },
+  "expected_cost": 0.25,
+  "expected_gain": 0.33299270967741934,
+  "expected_risk": 0.2,
+  "experiment_kind": "variant",
+  "id": "plan_9db00554",
+  "reason": "choose combination beam_dd903bc1: variants=operator.fused_swiglu(family=swiglu_fusion, expected_gain=0.333, score=0.325), expected_gain=0.333, score=0.325",
+  "variant_ids": [
+    "swiglu_fusion:operator.fused_swiglu"
+  ],
+  "variants": [
+    {
+      "candidate": {
+        "action_id": "operator.fused_swiglu",
+        "category": "operator",
+        "conflicts": [],
+        "cost": 0.25,
+        "dependencies": [],
+        "expected_local_speedup": 1.55,
+        "id": "operator.fused_swiglu",
+        "match_tokens": [
+          "npu_swiglu",
+          "swiglu",
+          "aten::silu",
+          "aclnnSilu",
+          "aten::cat",
+          "aclnnCat",
+          "aten::mul",
+          "aclnnMul"
+        ],
+        "name": "Fused SwiGLU",
+        "op_level_drilldown": true,
+        "phase": "e2e",
+        "prerequisites": [
+          "device:npu"
+        ],
+        "rationale": "MLP/SwiGLU hotspots usually come from silu+mul and gate/up concatenation or split/cat overhead around fused paths.",
+        "risk": 0.2,
+        "strategy_phase": "operator_fusion",
+        "strategy_priority": 3,
+        "strategy_target": "swiglu_fusion",
+        "suggested_action": "Prefer torch_npu.npu_swiglu, reduce cat/split traffic, and consider grouped gate/up projection only after model-level trace confirms the cost.",
+        "tags": [
+          "fused_swiglu",
+          "swiglu",
+          "module_rewrite_mlp",
+          "operator_fusion"
+        ],
+        "target": "swiglu",
+        "tool_hooks": [
+          "operator.drilldown.extract",
+          "operator.drilldown.bench",
+          "tools.verify"
+        ],
+        "unlocks": []
+      },
+      "candidate_id": "operator.fused_swiglu",
+      "expected_gain": 0.33299270967741934,
+      "family": "swiglu_fusion",
+      "id": "swiglu_fusion:operator.fused_swiglu",
+      "rank": 0,
+      "reason": "choose operator.fused_swiglu: bottleneck=op_level_kernel, severity=0.938, confidence=0.68, candidate_tags=custom_kernel,op_replacement,tensor_parallel, expected_gain=0.333, score=0.325, evidence=matmul/op-level ratio=93.84%; aclnnMatmul_MatMulCommon_MatMulV2; aclnnMatmul_MulAiCore_Mul",
+      "score": 0.32499270967741933
+    }
+  ]
+}

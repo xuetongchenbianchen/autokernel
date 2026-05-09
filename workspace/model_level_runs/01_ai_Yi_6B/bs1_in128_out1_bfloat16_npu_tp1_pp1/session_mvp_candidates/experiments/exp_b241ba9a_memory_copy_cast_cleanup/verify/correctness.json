@@ -1,0 +1,37 @@
+{
+  "automation_phase": "05_record_and_finish",
+  "candidate_ids": [
+    "memory.copy_cast_cleanup"
+  ],
+  "correctness_pass": true,
+  "experiment_id": "exp_b241ba9a",
+  "experiment_kind": "variant",
+  "failure_scope": null,
+  "failure_stage": null,
+  "metrics": {
+    "max_abs_error": {
+      "direction": "lower_is_better",
+      "name": "max_abs_error",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 0.0
+    },
+    "mean_abs_error": {
+      "direction": "lower_is_better",
+      "name": "mean_abs_error",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 0.0
+    }
+  },
+  "recorded_phase": "05_record_and_finish",
+  "retryable": false,
+  "schema_version": 1,
+  "variant_ids": [
+    "copy_cast_cleanup:memory.copy_cast_cleanup"
+  ],
+  "verdict": "keep",
+  "verdict_reason": "latency_s improved by 0.0187, required 0.0000"
+}

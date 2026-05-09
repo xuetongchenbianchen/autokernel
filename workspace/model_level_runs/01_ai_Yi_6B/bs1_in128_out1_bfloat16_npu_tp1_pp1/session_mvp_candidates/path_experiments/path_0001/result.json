@@ -1,0 +1,121 @@
+{
+  "after_metrics": {
+    "cosine": {
+      "direction": "higher_is_better",
+      "name": "cosine",
+      "unit": "",
+      "value": 1.0
+    },
+    "latency_s": {
+      "direction": "lower_is_better",
+      "name": "latency_s",
+      "unit": "s",
+      "value": 0.022263
+    },
+    "profile_report": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/path_experiments/path_0001/measure/profile_report.json",
+    "run_artifacts": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/path_experiments/path_0001/after_run_artifacts"
+  },
+  "artifacts": {
+    "note": "path-level improvement is measured by measure_fn after replay, not by summing single-point gains",
+    "path_result": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/path_experiments/path_0001/result.json",
+    "source_point_ids": [
+      "point_memory_copy_cast_cleanup_exp_b241ba9a",
+      "point_operator_fused_swiglu_exp_67d21ad8",
+      "point_attention_mask_cache_exp_fe0723e5"
+    ]
+  },
+  "before_metrics": {
+    "cosine": {
+      "direction": "higher_is_better",
+      "name": "cosine",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 1.0
+    },
+    "latency_s": {
+      "direction": "lower_is_better",
+      "name": "latency_s",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "s",
+      "value": 0.044536
+    }
+  },
+  "candidate_ids": [
+    "memory.copy_cast_cleanup",
+    "operator.fused_swiglu",
+    "attention.mask_cache"
+  ],
+  "correctness_pass": true,
+  "final_verdict": "keep",
+  "path_id": "path_0001",
+  "point_ids": [
+    "point_memory_copy_cast_cleanup_exp_b241ba9a",
+    "point_operator_fused_swiglu_exp_67d21ad8",
+    "point_attention_mask_cache_exp_fe0723e5"
+  ],
+  "primary_improvement": 0.5001122687264236,
+  "primary_metric": "latency_s",
+  "schema_version": 1,
+  "status": "verified",
+  "steps": [
+    {
+      "action_id": "memory.copy_cast_cleanup",
+      "apply_command": [
+        "git",
+        "apply",
+        "--whitespace=nowarn",
+        "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_b241ba9a_memory_copy_cast_cleanup/apply/actions/memory_copy_cast_cleanup/patch.patch"
+      ],
+      "candidate_id": "memory.copy_cast_cleanup",
+      "point_id": "point_memory_copy_cast_cleanup_exp_b241ba9a",
+      "status": "verified",
+      "verify_metrics": {
+        "command": "/mnt/model/experiments/users/test7_1/cb/autokernel/.venv/bin/python -m model_level_pipeline.tools.source_patch_verify --module transformers --class-name AutoModelForCausalLM --pretrained /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/models/yi_6b --input-shape 1,128 --dtype bfloat16 --device npu --workspace /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/path_experiments/path_0001/verify/point_memory_copy_cast_cleanup_exp_b241ba9a --dataset-path /mnt/model/experiments/users/test7_1/cb/autokernel/data/prompts_real.jsonl --prompt-field prompt --max-samples 1 --max-input-tokens 128 --disable-env AUTOKERNEL_DISABLE_NPU_SWIGLU_PATCH=1,AUTOKERNEL_DISABLE_COPY_CAST_CLEANUP_PATCH=1,AUTOKERNEL_DISABLE_ATTENTION_MASK_CACHE_PATCH=1",
+        "max_abs_error": 0.0,
+        "mean_abs_error": 0.0,
+        "workspace": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/path_experiments/path_0001/verify/point_memory_copy_cast_cleanup_exp_b241ba9a"
+      },
+      "verify_pass": true
+    },
+    {
+      "action_id": "operator.fused_swiglu",
+      "apply_command": [
+        "git",
+        "apply",
+        "--whitespace=nowarn",
+        "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_67d21ad8_operator_fused_swiglu/apply/actions/operator_fused_swiglu/patch.patch"
+      ],
+      "candidate_id": "operator.fused_swiglu",
+      "point_id": "point_operator_fused_swiglu_exp_67d21ad8",
+      "status": "verified",
+      "verify_metrics": {
+        "command": "/mnt/model/experiments/users/test7_1/cb/autokernel/.venv/bin/python -m model_level_pipeline.tools.source_patch_verify --module transformers --class-name AutoModelForCausalLM --pretrained /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/models/yi_6b --input-shape 1,128 --dtype bfloat16 --device npu --workspace /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/path_experiments/path_0001/verify/point_operator_fused_swiglu_exp_67d21ad8 --dataset-path /mnt/model/experiments/users/test7_1/cb/autokernel/data/prompts_real.jsonl --prompt-field prompt --max-samples 1 --max-input-tokens 128 --disable-env AUTOKERNEL_DISABLE_NPU_SWIGLU_PATCH=1,AUTOKERNEL_DISABLE_COPY_CAST_CLEANUP_PATCH=1,AUTOKERNEL_DISABLE_ATTENTION_MASK_CACHE_PATCH=1",
+        "max_abs_error": 0.0,
+        "mean_abs_error": 0.0,
+        "workspace": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/path_experiments/path_0001/verify/point_operator_fused_swiglu_exp_67d21ad8"
+      },
+      "verify_pass": true
+    },
+    {
+      "action_id": "attention.mask_cache",
+      "apply_command": [
+        "git",
+        "apply",
+        "--whitespace=nowarn",
+        "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_fe0723e5_attention_mask_cache/apply/actions/attention_mask_cache/patch.patch"
+      ],
+      "candidate_id": "attention.mask_cache",
+      "point_id": "point_attention_mask_cache_exp_fe0723e5",
+      "status": "verified",
+      "verify_metrics": {
+        "command": "/mnt/model/experiments/users/test7_1/cb/autokernel/.venv/bin/python -m model_level_pipeline.tools.source_patch_verify --module transformers --class-name AutoModelForCausalLM --pretrained /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/models/yi_6b --input-shape 1,128 --dtype bfloat16 --device npu --workspace /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/path_experiments/path_0001/verify/point_attention_mask_cache_exp_fe0723e5 --dataset-path /mnt/model/experiments/users/test7_1/cb/autokernel/data/prompts_real.jsonl --prompt-field prompt --max-samples 1 --max-input-tokens 128 --disable-env AUTOKERNEL_DISABLE_NPU_SWIGLU_PATCH=1,AUTOKERNEL_DISABLE_COPY_CAST_CLEANUP_PATCH=1,AUTOKERNEL_DISABLE_ATTENTION_MASK_CACHE_PATCH=1",
+        "max_abs_error": 0.0,
+        "mean_abs_error": 0.0,
+        "workspace": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/path_experiments/path_0001/verify/point_attention_mask_cache_exp_fe0723e5"
+      },
+      "verify_pass": true
+    }
+  ]
+}

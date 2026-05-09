@@ -1,0 +1,36 @@
+{
+  "model_id": "01-ai/Yi-6B",
+  "best_experiment": "path_0001_after_profile",
+  "baseline_reference": {
+    "fresh_original_before_latency_s": 0.022263
+  },
+  "experiments": [
+    {
+      "name": "path_0001_after_profile",
+      "latency_s": 0.022263,
+      "correctness": "pass",
+      "selected_ops_ms": {
+        "aclnnMatmul_MatMulCommon_MatMulV2": 10.465,
+        "aclnnFlashAttentionScore_FlashAttentionScore_FlashAttentionScore": 2.434,
+        "aclnnMul_MulAiCore_Mul": 1.764,
+        "aclnnMul_TransposeAiCore_Transpose": 1.183,
+        "aclnnCast_CastAiCore_Cast": 0.878,
+        "aclnnTriu_Triu_Triu": 0.84,
+        "aclnnAdd_AddAiCore_Add": 0.715,
+        "aclnnPowTensorScalar_PowsAiCore_Pows": 0.616,
+        "aclnnInplaceCopy_TransposeAiCore_Transpose": 0.572,
+        "aclnnCat_TransposeAiCore_Transpose": 0.486,
+        "aclnnInplaceOne_OnesLikeAiCore_OnesLike": 0.469,
+        "aclnnMean_ReduceMeanAiCore_ReduceMean": 0.445,
+        "aclnnNeg_AsStridedAiCore_AsStrided": 0.286,
+        "aclnnSilu_SiluAiCore_Swish": 0.284,
+        "aclnnCat_AsStridedAiCore_AsStrided": 0.235,
+        "aclnnCat_ConcatD_ConcatD": 0.217,
+        "aclnnNeg_NegAiCore_Neg": 0.203,
+        "aclnnAdds_AddAiCore_Add": 0.078,
+        "aclnnRsqrt_RsqrtAiCore_Rsqrt": 0.065,
+        "aclnnArange_ArangeAiCore_Range": 0.01
+      }
+    }
+  ]
+}

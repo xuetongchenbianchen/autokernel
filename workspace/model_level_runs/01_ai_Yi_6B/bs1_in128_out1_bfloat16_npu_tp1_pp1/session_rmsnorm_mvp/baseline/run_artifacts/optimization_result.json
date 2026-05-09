@@ -1,0 +1,27 @@
+{
+  "model_id": "01-ai/Yi-6B",
+  "status": "completed",
+  "before": {
+    "latency_s": 0.022036999999999998
+  },
+  "after": {
+    "latency_s": 0.022036999999999998
+  },
+  "optimization": {
+    "best_experiment": "before_profile"
+  },
+  "comparison": {
+    "correctness": "pass",
+    "cosine_similarity": 1.0
+  },
+  "scenario": {
+    "model_name": "01-ai/Yi-6B",
+    "device": "npu",
+    "dtype": "bfloat16",
+    "batch_size": 1,
+    "input_len": 128,
+    "output_len": 1,
+    "tp_size": 1,
+    "pp_size": 1
+  }
+}

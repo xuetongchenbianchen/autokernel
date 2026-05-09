@@ -121,3 +121,59 @@ Use this file for Yi-6B real-session notes and blockers.
 - Failure: stage=None; error=None
 - Related artifacts: result=experiments/exp_9ffd9058_memory_copy_cast_cleanup/result.json; patch_points=reports/patch_points.md; timeline=reports/timeline.json
 - Next: Move to the next lower-risk candidate after preserving evidence.
+
+## 2026-05-09T07:40:11Z - session_rmsnorm_mvp - operator.fused_rmsnorm
+
+- Model: requested=01-ai/Yi-6B; loaded=01-ai/Yi-6B; source=local; status=reused
+- Session: /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp
+- Evidence source: before=/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/baseline/run_artifacts/profile_report.json; after=not produced
+- Patch idea: Use torch_npu.npu_rms_norm or a fused add+rmsnorm path where available; keep weight/input dtype and device aligned.
+- Modified files: sitecustomize.py
+- Verify result: correctness_pass=False
+- Latency: before=0.022036999999999998 s; after=0.022036999999999998 s
+- Verdict: revert (correctness failed)
+- Failure: stage=verify; error=correctness failed
+- Related artifacts: result=experiments/exp_df13a06f_operator_fused_rmsnorm/result.json; patch_points=reports/patch_points.md; timeline=reports/timeline.json
+- Next: Inspect failure evidence before attempting another patch.
+
+## 2026-05-09T08:06:05Z - session_mvp_candidates - operator.fused_swiglu
+
+- Model: requested=01-ai/Yi-6B; loaded=01-ai/Yi-6B; source=local; status=reused
+- Session: /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates
+- Evidence source: before=/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/baseline/run_artifacts/profile_report.json; after=/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/current/after_run_artifacts/profile_report.json
+- Patch idea: Prefer torch_npu.npu_swiglu, reduce cat/split traffic, and consider grouped gate/up projection only after model-level trace confirms the cost.
+- Modified files: autokernel_runtime_patches/operator_fused_swiglu.py
+- Verify result: correctness_pass=True
+- Latency: before=0.022350000000000002 s; after=0.02186 s
+- Verdict: keep (latency_s improved by 0.0219, required 0.0000)
+- Failure: stage=None; error=None
+- Related artifacts: result=experiments/exp_67d21ad8_operator_fused_swiglu/result.json; patch_points=reports/patch_points.md; timeline=reports/timeline.json
+- Next: Keep the patch for this configured strategy run.
+
+## 2026-05-09T08:10:48Z - session_mvp_candidates - memory.copy_cast_cleanup
+
+- Model: requested=01-ai/Yi-6B; loaded=01-ai/Yi-6B; source=local; status=reused
+- Session: /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates
+- Evidence source: before=/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/baseline/run_artifacts/profile_report.json; after=/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/current/after_run_artifacts/profile_report.json
+- Patch idea: Align dtype/device/layout at module boundaries; cache masks, cos/sin and constants on NPU; remove repeated .to()/contiguous()/copy paths before writing new kernels.
+- Modified files: autokernel_runtime_patches/memory_copy_cast_cleanup.py
+- Verify result: correctness_pass=True
+- Latency: before=0.044536 s; after=0.043704 s
+- Verdict: keep (latency_s improved by 0.0187, required 0.0000)
+- Failure: stage=None; error=None
+- Related artifacts: result=experiments/exp_b241ba9a_memory_copy_cast_cleanup/result.json; patch_points=reports/patch_points.md; timeline=reports/timeline.json
+- Next: Keep the patch for this configured strategy run.
+
+## 2026-05-09T08:13:06Z - session_mvp_candidates - attention.mask_cache
+
+- Model: requested=01-ai/Yi-6B; loaded=01-ai/Yi-6B; source=local; status=reused
+- Session: /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates
+- Evidence source: before=/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/baseline/run_artifacts/profile_report.json; after=/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/current/after_run_artifacts/profile_report.json
+- Patch idea: Review candidate evidence and patch one focused target.
+- Modified files: autokernel_runtime_patches/attention_mask_cache.py
+- Verify result: correctness_pass=True
+- Latency: before=0.066721 s; after=0.065657 s
+- Verdict: keep (latency_s improved by 0.0159, required 0.0000)
+- Failure: stage=None; error=None
+- Related artifacts: result=experiments/exp_fe0723e5_attention_mask_cache/result.json; patch_points=reports/patch_points.md; timeline=reports/timeline.json
+- Next: Keep the patch for this configured strategy run.

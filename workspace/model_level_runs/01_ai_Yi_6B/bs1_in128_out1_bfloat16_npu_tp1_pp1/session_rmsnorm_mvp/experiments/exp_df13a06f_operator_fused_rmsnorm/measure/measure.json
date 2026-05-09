@@ -1,0 +1,59 @@
+{
+  "after_metrics": {
+    "cosine": {
+      "direction": "higher_is_better",
+      "name": "cosine",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 1.0
+    },
+    "latency_s": {
+      "direction": "lower_is_better",
+      "name": "latency_s",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "s",
+      "value": 0.022036999999999998
+    }
+  },
+  "after_metrics_source": "before_metrics_fallback",
+  "after_metrics_valid": false,
+  "analysis_after_error": null,
+  "automation_phase": "03_apply_model_level_passes",
+  "before_metrics": {
+    "cosine": {
+      "direction": "higher_is_better",
+      "name": "cosine",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 1.0
+    },
+    "latency_s": {
+      "direction": "lower_is_better",
+      "name": "latency_s",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "s",
+      "value": 0.022036999999999998
+    }
+  },
+  "candidate_ids": [
+    "operator.fused_rmsnorm"
+  ],
+  "experiment_id": "exp_df13a06f",
+  "experiment_kind": "variant",
+  "failure_scope": "correctness",
+  "failure_stage": "verify",
+  "measure_error": null,
+  "measure_status": "skipped_correctness_failed",
+  "recorded_phase": "05_record_and_finish",
+  "retryable": false,
+  "schema_version": 1,
+  "variant_ids": [
+    "rmsnorm_fusion:operator.fused_rmsnorm"
+  ],
+  "verdict": "revert",
+  "verdict_reason": "correctness failed"
+}

@@ -1,0 +1,346 @@
+{
+  "after_metrics": {
+    "cosine": {
+      "direction": "higher_is_better",
+      "name": "cosine",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 1.0
+    },
+    "latency_s": {
+      "direction": "lower_is_better",
+      "name": "latency_s",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "s",
+      "value": 0.022036999999999998
+    }
+  },
+  "after_metrics_source": "before_metrics_fallback",
+  "after_metrics_valid": false,
+  "analysis_after_error": null,
+  "artifacts": {
+    "analysis_sources": {
+      "before": {
+        "analysis_source": "before/analysis_source.json",
+        "analysis_source_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/experiments/exp_df13a06f_operator_fused_rmsnorm/before/analysis_source.json",
+        "run_artifacts_manifest": "before/run_artifacts/manifest.json",
+        "run_artifacts_manifest_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/experiments/exp_df13a06f_operator_fused_rmsnorm/before/run_artifacts/manifest.json"
+      }
+    },
+    "automation_phase": "03_apply_model_level_passes",
+    "beam_state": {
+      "candidate_ids": [
+        "operator.fused_rmsnorm"
+      ],
+      "expected_gain": 0.046427111111111086,
+      "families": [
+        "rmsnorm_fusion"
+      ],
+      "id": "beam_ee8088a5",
+      "parent_id": null,
+      "score": 0.06342711111111111,
+      "variant_ids": [
+        "rmsnorm_fusion:operator.fused_rmsnorm"
+      ],
+      "variants": [
+        {
+          "candidate": {
+            "action_id": "operator.fused_rmsnorm",
+            "category": "operator",
+            "conflicts": [],
+            "cost": 0.2,
+            "dependencies": [],
+            "expected_local_speedup": 1.8,
+            "id": "operator.fused_rmsnorm",
+            "match_tokens": [
+              "npu_rms_norm",
+              "rms_norm",
+              "rmsnorm",
+              "PowTensorScalar",
+              "aten::pow",
+              "aclnnPow",
+              "aten::mean",
+              "aclnnMean",
+              "aten::rsqrt",
+              "aclnnRsqrt"
+            ],
+            "name": "Fused RMSNorm",
+            "op_level_drilldown": false,
+            "phase": "e2e",
+            "prerequisites": [
+              "device:npu"
+            ],
+            "rationale": "RMSNorm often appears as pow/mean/rsqrt/mul chains; fused NPU RMSNorm reduces launches and HBM traffic.",
+            "risk": 0.15,
+            "strategy_phase": "operator_fusion",
+            "strategy_priority": 2,
+            "strategy_target": "rmsnorm_fusion",
+            "suggested_action": "Use torch_npu.npu_rms_norm or a fused add+rmsnorm path where available; keep weight/input dtype and device aligned.",
+            "tags": [
+              "fused_rmsnorm",
+              "fused_add_rmsnorm",
+              "rmsnorm",
+              "operator_fusion"
+            ],
+            "target": "rmsnorm",
+            "tool_hooks": [
+              "tools.profile",
+              "tools.verify"
+            ],
+            "unlocks": []
+          },
+          "candidate_id": "operator.fused_rmsnorm",
+          "expected_gain": 0.046427111111111107,
+          "family": "rmsnorm_fusion",
+          "id": "rmsnorm_fusion:operator.fused_rmsnorm",
+          "rank": 0,
+          "reason": "choose operator.fused_rmsnorm: bottleneck=op_level_kernel, severity=0.948, confidence=0.68, candidate_tags=custom_kernel,op_replacement,tensor_parallel, expected_gain=0.046, score=0.063, evidence=matmul/op-level ratio=94.76%; aclnnMatmul_MatMulCommon_MatMulV2; aclnnMatmul_MulAiCore_Mul",
+          "score": 0.06342711111111111
+        }
+      ]
+    },
+    "before_analysis_source": {
+      "experiments_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/baseline/run_artifacts/experiments",
+      "optimization_result_path": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/baseline/run_artifacts/optimization_result.json",
+      "profile_report_path": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/baseline/run_artifacts/profile_report.json",
+      "run_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/baseline/run_artifacts",
+      "stage": "unknown"
+    },
+    "combination": {
+      "beam_state": {
+        "candidate_ids": [
+          "operator.fused_rmsnorm"
+        ],
+        "expected_gain": 0.046427111111111086,
+        "families": [
+          "rmsnorm_fusion"
+        ],
+        "id": "beam_ee8088a5",
+        "parent_id": null,
+        "score": 0.06342711111111111,
+        "variant_ids": [
+          "rmsnorm_fusion:operator.fused_rmsnorm"
+        ],
+        "variants": [
+          {
+            "candidate": {
+              "action_id": "operator.fused_rmsnorm",
+              "category": "operator",
+              "conflicts": [],
+              "cost": 0.2,
+              "dependencies": [],
+              "expected_local_speedup": 1.8,
+              "id": "operator.fused_rmsnorm",
+              "match_tokens": [
+                "npu_rms_norm",
+                "rms_norm",
+                "rmsnorm",
+                "PowTensorScalar",
+                "aten::pow",
+                "aclnnPow",
+                "aten::mean",
+                "aclnnMean",
+                "aten::rsqrt",
+                "aclnnRsqrt"
+              ],
+              "name": "Fused RMSNorm",
+              "op_level_drilldown": false,
+              "phase": "e2e",
+              "prerequisites": [
+                "device:npu"
+              ],
+              "rationale": "RMSNorm often appears as pow/mean/rsqrt/mul chains; fused NPU RMSNorm reduces launches and HBM traffic.",
+              "risk": 0.15,
+              "strategy_phase": "operator_fusion",
+              "strategy_priority": 2,
+              "strategy_target": "rmsnorm_fusion",
+              "suggested_action": "Use torch_npu.npu_rms_norm or a fused add+rmsnorm path where available; keep weight/input dtype and device aligned.",
+              "tags": [
+                "fused_rmsnorm",
+                "fused_add_rmsnorm",
+                "rmsnorm",
+                "operator_fusion"
+              ],
+              "target": "rmsnorm",
+              "tool_hooks": [
+                "tools.profile",
+                "tools.verify"
+              ],
+              "unlocks": []
+            },
+            "candidate_id": "operator.fused_rmsnorm",
+            "expected_gain": 0.046427111111111107,
+            "family": "rmsnorm_fusion",
+            "id": "rmsnorm_fusion:operator.fused_rmsnorm",
+            "rank": 0,
+            "reason": "choose operator.fused_rmsnorm: bottleneck=op_level_kernel, severity=0.948, confidence=0.68, candidate_tags=custom_kernel,op_replacement,tensor_parallel, expected_gain=0.046, score=0.063, evidence=matmul/op-level ratio=94.76%; aclnnMatmul_MatMulCommon_MatMulV2; aclnnMatmul_MulAiCore_Mul",
+            "score": 0.06342711111111111
+          }
+        ]
+      },
+      "id": "combo_a3e8ec13",
+      "rank": 0,
+      "reason": "choose combination beam_ee8088a5: variants=operator.fused_rmsnorm(family=rmsnorm_fusion, expected_gain=0.046, score=0.063), expected_gain=0.046, score=0.063",
+      "rejected": [],
+      "truncated": false
+    },
+    "experiment_kind": "variant",
+    "plan_handle": {
+      "handles": [
+        {
+          "action_id": "operator.fused_rmsnorm",
+          "artifacts": {
+            "apply_command": "git apply --whitespace=nowarn /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/actions/operator.fused_rmsnorm/applied.patch",
+            "apply_cwd": "/mnt/model/experiments/users/test7_1/cb/autokernel",
+            "backup_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/actions/operator.fused_rmsnorm/backups",
+            "check_command": "git apply --check --whitespace=nowarn /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/actions/operator.fused_rmsnorm/applied.patch",
+            "modified_files": "sitecustomize.py",
+            "patch_file": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/actions/operator.fused_rmsnorm/applied.patch",
+            "patch_manifest": "apply/actions/operator_fused_rmsnorm/patch_manifest.json",
+            "patch_manifest_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/experiments/exp_df13a06f_operator_fused_rmsnorm/apply/actions/operator_fused_rmsnorm/patch_manifest.json",
+            "patch_sha256": "92aac15916db25804e3a3adcf6383183aecdb3b61c5705f680b8bbdad811b434",
+            "patch_snapshot_status": "archived",
+            "recorded_patch": "apply/actions/operator_fused_rmsnorm/patch.patch",
+            "recorded_patch_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/experiments/exp_df13a06f_operator_fused_rmsnorm/apply/actions/operator_fused_rmsnorm/patch.patch",
+            "repo_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel",
+            "source_patch": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/patches/available/operator.fused_rmsnorm.patch"
+          },
+          "candidate_id": "operator.fused_rmsnorm",
+          "final_status": "reverted",
+          "message": "fused RMSNorm patch applied",
+          "patch_plan": {
+            "commands": [
+              [
+                "git",
+                "apply",
+                "--whitespace=nowarn",
+                "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/actions/operator.fused_rmsnorm/applied.patch"
+              ]
+            ],
+            "description": "Applied explicit fused RMSNorm patch.",
+            "files": [
+              "/mnt/model/experiments/users/test7_1/cb/autokernel/sitecustomize.py"
+            ],
+            "target": "rmsnorm"
+          },
+          "reversible": true,
+          "status": "applied"
+        }
+      ],
+      "plan_id": "plan_2884b5bf"
+    },
+    "primary_metric": "latency_s",
+    "recorded_phase": "05_record_and_finish",
+    "variant_ids": [
+      "rmsnorm_fusion:operator.fused_rmsnorm"
+    ],
+    "variants": [
+      {
+        "candidate": {
+          "action_id": "operator.fused_rmsnorm",
+          "category": "operator",
+          "conflicts": [],
+          "cost": 0.2,
+          "dependencies": [],
+          "expected_local_speedup": 1.8,
+          "id": "operator.fused_rmsnorm",
+          "match_tokens": [
+            "npu_rms_norm",
+            "rms_norm",
+            "rmsnorm",
+            "PowTensorScalar",
+            "aten::pow",
+            "aclnnPow",
+            "aten::mean",
+            "aclnnMean",
+            "aten::rsqrt",
+            "aclnnRsqrt"
+          ],
+          "name": "Fused RMSNorm",
+          "op_level_drilldown": false,
+          "phase": "e2e",
+          "prerequisites": [
+            "device:npu"
+          ],
+          "rationale": "RMSNorm often appears as pow/mean/rsqrt/mul chains; fused NPU RMSNorm reduces launches and HBM traffic.",
+          "risk": 0.15,
+          "strategy_phase": "operator_fusion",
+          "strategy_priority": 2,
+          "strategy_target": "rmsnorm_fusion",
+          "suggested_action": "Use torch_npu.npu_rms_norm or a fused add+rmsnorm path where available; keep weight/input dtype and device aligned.",
+          "tags": [
+            "fused_rmsnorm",
+            "fused_add_rmsnorm",
+            "rmsnorm",
+            "operator_fusion"
+          ],
+          "target": "rmsnorm",
+          "tool_hooks": [
+            "tools.profile",
+            "tools.verify"
+          ],
+          "unlocks": []
+        },
+        "candidate_id": "operator.fused_rmsnorm",
+        "expected_gain": 0.046427111111111107,
+        "family": "rmsnorm_fusion",
+        "id": "rmsnorm_fusion:operator.fused_rmsnorm",
+        "rank": 0,
+        "reason": "choose operator.fused_rmsnorm: bottleneck=op_level_kernel, severity=0.948, confidence=0.68, candidate_tags=custom_kernel,op_replacement,tensor_parallel, expected_gain=0.046, score=0.063, evidence=matmul/op-level ratio=94.76%; aclnnMatmul_MatMulCommon_MatMulV2; aclnnMatmul_MulAiCore_Mul",
+        "score": 0.06342711111111111
+      }
+    ],
+    "verification_command": "python -m model_level_pipeline.tools.source_patch_verify --module transformers --class-name AutoModelForCausalLM --pretrained /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/models/yi_6b --input-shape 1,128 --dtype bfloat16 --device npu --workspace /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/verify_workspace --dataset-path /mnt/model/experiments/users/test7_1/cb/autokernel/data/prompts_real.jsonl --prompt-field prompt --max-samples 1 --max-input-tokens 128 --disable-env AUTOKERNEL_DISABLE_NPU_RMSNORM_PATCH=1"
+  },
+  "before_metrics": {
+    "cosine": {
+      "direction": "higher_is_better",
+      "name": "cosine",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 1.0
+    },
+    "latency_s": {
+      "direction": "lower_is_better",
+      "name": "latency_s",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "s",
+      "value": 0.022036999999999998
+    }
+  },
+  "candidate_ids": [
+    "operator.fused_rmsnorm"
+  ],
+  "correctness_metrics": {
+    "max_abs_error": {
+      "direction": "lower_is_better",
+      "name": "max_abs_error",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 0.25
+    },
+    "mean_abs_error": {
+      "direction": "lower_is_better",
+      "name": "mean_abs_error",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 0.02723344974219799
+    }
+  },
+  "correctness_pass": false,
+  "error": "correctness failed",
+  "experiment_id": "exp_df13a06f",
+  "failure_scope": "correctness",
+  "failure_stage": "verify",
+  "measure_error": null,
+  "retryable": false,
+  "revert_error": null,
+  "verdict": "revert",
+  "verdict_reason": "correctness failed"
+}

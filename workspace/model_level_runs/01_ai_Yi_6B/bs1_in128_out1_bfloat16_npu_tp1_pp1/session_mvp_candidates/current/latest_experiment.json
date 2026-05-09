@@ -1,0 +1,22 @@
+{
+  "automation_phase": "05_record_and_finish",
+  "candidate_ids": [
+    "attention.mask_cache"
+  ],
+  "experiment_dir": "experiments/exp_fe0723e5_attention_mask_cache",
+  "experiment_dir_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_fe0723e5_attention_mask_cache",
+  "experiment_id": "exp_fe0723e5",
+  "experiment_kind": "variant",
+  "plan_id": "plan_b0fc337b",
+  "recorded_phase": "05_record_and_finish",
+  "result_json": "experiments/exp_fe0723e5_attention_mask_cache/result.json",
+  "result_json_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_fe0723e5_attention_mask_cache/result.json",
+  "schema_version": 1,
+  "state_after_json": "experiments/exp_fe0723e5_attention_mask_cache/state_after.json",
+  "state_after_json_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_fe0723e5_attention_mask_cache/state_after.json",
+  "status": "succeeded",
+  "variant_ids": [
+    "attention:attention.mask_cache"
+  ],
+  "verdict": "keep"
+}

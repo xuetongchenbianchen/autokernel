@@ -57,3 +57,17 @@ Use this file for `memory.copy_cast_cleanup` lessons from real sessions.
 - Failure: stage=None; error=None
 - Related artifacts: result=experiments/exp_9ffd9058_memory_copy_cast_cleanup/result.json; patch_points=reports/patch_points.md; timeline=reports/timeline.json
 - Next: Move to the next lower-risk candidate after preserving evidence.
+
+## 2026-05-09T08:10:48Z - session_mvp_candidates - memory.copy_cast_cleanup
+
+- Model: requested=01-ai/Yi-6B; loaded=01-ai/Yi-6B; source=local; status=reused
+- Session: /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates
+- Evidence source: before=/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/baseline/run_artifacts/profile_report.json; after=/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/current/after_run_artifacts/profile_report.json
+- Patch idea: Align dtype/device/layout at module boundaries; cache masks, cos/sin and constants on NPU; remove repeated .to()/contiguous()/copy paths before writing new kernels.
+- Modified files: autokernel_runtime_patches/memory_copy_cast_cleanup.py
+- Verify result: correctness_pass=True
+- Latency: before=0.044536 s; after=0.043704 s
+- Verdict: keep (latency_s improved by 0.0187, required 0.0000)
+- Failure: stage=None; error=None
+- Related artifacts: result=experiments/exp_b241ba9a_memory_copy_cast_cleanup/result.json; patch_points=reports/patch_points.md; timeline=reports/timeline.json
+- Next: Keep the patch for this configured strategy run.

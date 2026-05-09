@@ -1,0 +1,263 @@
+{
+  "beam_state": {
+    "candidate_ids": [
+      "operator.fused_rmsnorm"
+    ],
+    "expected_gain": 0.046427111111111086,
+    "families": [
+      "rmsnorm_fusion"
+    ],
+    "id": "beam_ee8088a5",
+    "parent_id": null,
+    "score": 0.06342711111111111,
+    "variant_ids": [
+      "rmsnorm_fusion:operator.fused_rmsnorm"
+    ],
+    "variants": [
+      {
+        "candidate": {
+          "action_id": "operator.fused_rmsnorm",
+          "category": "operator",
+          "conflicts": [],
+          "cost": 0.2,
+          "dependencies": [],
+          "expected_local_speedup": 1.8,
+          "id": "operator.fused_rmsnorm",
+          "match_tokens": [
+            "npu_rms_norm",
+            "rms_norm",
+            "rmsnorm",
+            "PowTensorScalar",
+            "aten::pow",
+            "aclnnPow",
+            "aten::mean",
+            "aclnnMean",
+            "aten::rsqrt",
+            "aclnnRsqrt"
+          ],
+          "name": "Fused RMSNorm",
+          "op_level_drilldown": false,
+          "phase": "e2e",
+          "prerequisites": [
+            "device:npu"
+          ],
+          "rationale": "RMSNorm often appears as pow/mean/rsqrt/mul chains; fused NPU RMSNorm reduces launches and HBM traffic.",
+          "risk": 0.15,
+          "strategy_phase": "operator_fusion",
+          "strategy_priority": 2,
+          "strategy_target": "rmsnorm_fusion",
+          "suggested_action": "Use torch_npu.npu_rms_norm or a fused add+rmsnorm path where available; keep weight/input dtype and device aligned.",
+          "tags": [
+            "fused_rmsnorm",
+            "fused_add_rmsnorm",
+            "rmsnorm",
+            "operator_fusion"
+          ],
+          "target": "rmsnorm",
+          "tool_hooks": [
+            "tools.profile",
+            "tools.verify"
+          ],
+          "unlocks": []
+        },
+        "candidate_id": "operator.fused_rmsnorm",
+        "expected_gain": 0.046427111111111107,
+        "family": "rmsnorm_fusion",
+        "id": "rmsnorm_fusion:operator.fused_rmsnorm",
+        "rank": 0,
+        "reason": "choose operator.fused_rmsnorm: bottleneck=op_level_kernel, severity=0.948, confidence=0.68, candidate_tags=custom_kernel,op_replacement,tensor_parallel, expected_gain=0.046, score=0.063, evidence=matmul/op-level ratio=94.76%; aclnnMatmul_MatMulCommon_MatMulV2; aclnnMatmul_MulAiCore_Mul",
+        "score": 0.06342711111111111
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "action_id": "operator.fused_rmsnorm",
+      "category": "operator",
+      "conflicts": [],
+      "cost": 0.2,
+      "dependencies": [],
+      "expected_local_speedup": 1.8,
+      "id": "operator.fused_rmsnorm",
+      "match_tokens": [
+        "npu_rms_norm",
+        "rms_norm",
+        "rmsnorm",
+        "PowTensorScalar",
+        "aten::pow",
+        "aclnnPow",
+        "aten::mean",
+        "aclnnMean",
+        "aten::rsqrt",
+        "aclnnRsqrt"
+      ],
+      "name": "Fused RMSNorm",
+      "op_level_drilldown": false,
+      "phase": "e2e",
+      "prerequisites": [
+        "device:npu"
+      ],
+      "rationale": "RMSNorm often appears as pow/mean/rsqrt/mul chains; fused NPU RMSNorm reduces launches and HBM traffic.",
+      "risk": 0.15,
+      "strategy_phase": "operator_fusion",
+      "strategy_priority": 2,
+      "strategy_target": "rmsnorm_fusion",
+      "suggested_action": "Use torch_npu.npu_rms_norm or a fused add+rmsnorm path where available; keep weight/input dtype and device aligned.",
+      "tags": [
+        "fused_rmsnorm",
+        "fused_add_rmsnorm",
+        "rmsnorm",
+        "operator_fusion"
+      ],
+      "target": "rmsnorm",
+      "tool_hooks": [
+        "tools.profile",
+        "tools.verify"
+      ],
+      "unlocks": []
+    }
+  ],
+  "combination": {
+    "beam_state": {
+      "candidate_ids": [
+        "operator.fused_rmsnorm"
+      ],
+      "expected_gain": 0.046427111111111086,
+      "families": [
+        "rmsnorm_fusion"
+      ],
+      "id": "beam_ee8088a5",
+      "parent_id": null,
+      "score": 0.06342711111111111,
+      "variant_ids": [
+        "rmsnorm_fusion:operator.fused_rmsnorm"
+      ],
+      "variants": [
+        {
+          "candidate": {
+            "action_id": "operator.fused_rmsnorm",
+            "category": "operator",
+            "conflicts": [],
+            "cost": 0.2,
+            "dependencies": [],
+            "expected_local_speedup": 1.8,
+            "id": "operator.fused_rmsnorm",
+            "match_tokens": [
+              "npu_rms_norm",
+              "rms_norm",
+              "rmsnorm",
+              "PowTensorScalar",
+              "aten::pow",
+              "aclnnPow",
+              "aten::mean",
+              "aclnnMean",
+              "aten::rsqrt",
+              "aclnnRsqrt"
+            ],
+            "name": "Fused RMSNorm",
+            "op_level_drilldown": false,
+            "phase": "e2e",
+            "prerequisites": [
+              "device:npu"
+            ],
+            "rationale": "RMSNorm often appears as pow/mean/rsqrt/mul chains; fused NPU RMSNorm reduces launches and HBM traffic.",
+            "risk": 0.15,
+            "strategy_phase": "operator_fusion",
+            "strategy_priority": 2,
+            "strategy_target": "rmsnorm_fusion",
+            "suggested_action": "Use torch_npu.npu_rms_norm or a fused add+rmsnorm path where available; keep weight/input dtype and device aligned.",
+            "tags": [
+              "fused_rmsnorm",
+              "fused_add_rmsnorm",
+              "rmsnorm",
+              "operator_fusion"
+            ],
+            "target": "rmsnorm",
+            "tool_hooks": [
+              "tools.profile",
+              "tools.verify"
+            ],
+            "unlocks": []
+          },
+          "candidate_id": "operator.fused_rmsnorm",
+          "expected_gain": 0.046427111111111107,
+          "family": "rmsnorm_fusion",
+          "id": "rmsnorm_fusion:operator.fused_rmsnorm",
+          "rank": 0,
+          "reason": "choose operator.fused_rmsnorm: bottleneck=op_level_kernel, severity=0.948, confidence=0.68, candidate_tags=custom_kernel,op_replacement,tensor_parallel, expected_gain=0.046, score=0.063, evidence=matmul/op-level ratio=94.76%; aclnnMatmul_MatMulCommon_MatMulV2; aclnnMatmul_MulAiCore_Mul",
+          "score": 0.06342711111111111
+        }
+      ]
+    },
+    "id": "combo_a3e8ec13",
+    "rank": 0,
+    "reason": "choose combination beam_ee8088a5: variants=operator.fused_rmsnorm(family=rmsnorm_fusion, expected_gain=0.046, score=0.063), expected_gain=0.046, score=0.063",
+    "rejected": [],
+    "truncated": false
+  },
+  "expected_cost": 0.2,
+  "expected_gain": 0.046427111111111086,
+  "expected_risk": 0.15,
+  "experiment_kind": "variant",
+  "id": "plan_2884b5bf",
+  "reason": "choose combination beam_ee8088a5: variants=operator.fused_rmsnorm(family=rmsnorm_fusion, expected_gain=0.046, score=0.063), expected_gain=0.046, score=0.063",
+  "variant_ids": [
+    "rmsnorm_fusion:operator.fused_rmsnorm"
+  ],
+  "variants": [
+    {
+      "candidate": {
+        "action_id": "operator.fused_rmsnorm",
+        "category": "operator",
+        "conflicts": [],
+        "cost": 0.2,
+        "dependencies": [],
+        "expected_local_speedup": 1.8,
+        "id": "operator.fused_rmsnorm",
+        "match_tokens": [
+          "npu_rms_norm",
+          "rms_norm",
+          "rmsnorm",
+          "PowTensorScalar",
+          "aten::pow",
+          "aclnnPow",
+          "aten::mean",
+          "aclnnMean",
+          "aten::rsqrt",
+          "aclnnRsqrt"
+        ],
+        "name": "Fused RMSNorm",
+        "op_level_drilldown": false,
+        "phase": "e2e",
+        "prerequisites": [
+          "device:npu"
+        ],
+        "rationale": "RMSNorm often appears as pow/mean/rsqrt/mul chains; fused NPU RMSNorm reduces launches and HBM traffic.",
+        "risk": 0.15,
+        "strategy_phase": "operator_fusion",
+        "strategy_priority": 2,
+        "strategy_target": "rmsnorm_fusion",
+        "suggested_action": "Use torch_npu.npu_rms_norm or a fused add+rmsnorm path where available; keep weight/input dtype and device aligned.",
+        "tags": [
+          "fused_rmsnorm",
+          "fused_add_rmsnorm",
+          "rmsnorm",
+          "operator_fusion"
+        ],
+        "target": "rmsnorm",
+        "tool_hooks": [
+          "tools.profile",
+          "tools.verify"
+        ],
+        "unlocks": []
+      },
+      "candidate_id": "operator.fused_rmsnorm",
+      "expected_gain": 0.046427111111111107,
+      "family": "rmsnorm_fusion",
+      "id": "rmsnorm_fusion:operator.fused_rmsnorm",
+      "rank": 0,
+      "reason": "choose operator.fused_rmsnorm: bottleneck=op_level_kernel, severity=0.948, confidence=0.68, candidate_tags=custom_kernel,op_replacement,tensor_parallel, expected_gain=0.046, score=0.063, evidence=matmul/op-level ratio=94.76%; aclnnMatmul_MatMulCommon_MatMulV2; aclnnMatmul_MulAiCore_Mul",
+      "score": 0.06342711111111111
+    }
+  ]
+}

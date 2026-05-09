@@ -1,0 +1,121 @@
+{
+  "action_id": "memory.copy_cast_cleanup",
+  "after_metrics": {
+    "cosine": {
+      "direction": "higher_is_better",
+      "name": "cosine",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 1.0
+    },
+    "latency_s": {
+      "direction": "lower_is_better",
+      "name": "latency_s",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "s",
+      "value": 0.043704
+    }
+  },
+  "base_state_id": "exp_fbce0f92",
+  "before_metrics": {
+    "cosine": {
+      "direction": "higher_is_better",
+      "name": "cosine",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 1.0
+    },
+    "latency_s": {
+      "direction": "lower_is_better",
+      "name": "latency_s",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "s",
+      "value": 0.044536
+    }
+  },
+  "candidate_id": "memory.copy_cast_cleanup",
+  "composition": {
+    "conflicts": [],
+    "cost": 0.2,
+    "dependencies": [],
+    "eligible": true,
+    "ineligible_reason": null,
+    "risk": 0.1,
+    "unlocks": []
+  },
+  "correctness": {
+    "metrics": {
+      "max_abs_error": {
+        "direction": "lower_is_better",
+        "name": "max_abs_error",
+        "noise": 0.0,
+        "phase": "e2e",
+        "unit": "",
+        "value": 0.0
+      },
+      "mean_abs_error": {
+        "direction": "lower_is_better",
+        "name": "mean_abs_error",
+        "noise": 0.0,
+        "phase": "e2e",
+        "unit": "",
+        "value": 0.0
+      }
+    },
+    "pass": true
+  },
+  "experiment_id": "exp_b241ba9a",
+  "family": "copy_cast_cleanup",
+  "improvement": {
+    "metrics": {
+      "cosine": 0.0,
+      "latency_s": 0.01868151607688161
+    },
+    "primary_improvement": 0.01868151607688161,
+    "primary_metric": "latency_s"
+  },
+  "modified_files": [
+    "autokernel_runtime_patches/memory_copy_cast_cleanup.py"
+  ],
+  "patch_file": "experiments/exp_b241ba9a_memory_copy_cast_cleanup/apply/actions/memory_copy_cast_cleanup/patch.patch",
+  "patch_sha256": "bfe6a09a08eeb40d5a26cc03156d8f93adaaba32a4a66a0807a95ec21095230b",
+  "phase": "model_cleanup",
+  "point_id": "point_memory_copy_cast_cleanup_exp_b241ba9a",
+  "replay": {
+    "apply_command": "git apply experiments/exp_b241ba9a_memory_copy_cast_cleanup/apply/actions/memory_copy_cast_cleanup/patch.patch",
+    "artifacts": {
+      "experiment_json": "experiments/exp_b241ba9a_memory_copy_cast_cleanup/experiment.json",
+      "patch_final_status": "kept",
+      "patch_handle_status": "applied",
+      "patch_manifest": "experiments/exp_b241ba9a_memory_copy_cast_cleanup/apply/actions/memory_copy_cast_cleanup/patch_manifest.json",
+      "result_json": "experiments/exp_b241ba9a_memory_copy_cast_cleanup/result.json",
+      "state_after_json": "experiments/exp_b241ba9a_memory_copy_cast_cleanup/state_after.json"
+    },
+    "measure_command": null,
+    "primary_metric": "latency_s",
+    "verify_command": "python -m model_level_pipeline.tools.source_patch_verify --module transformers --class-name AutoModelForCausalLM --pretrained /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/models/yi_6b --input-shape 1,128 --dtype bfloat16 --device npu --workspace /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/verify_workspace --dataset-path /mnt/model/experiments/users/test7_1/cb/autokernel/data/prompts_real.jsonl --prompt-field prompt --max-samples 1 --max-input-tokens 128 --disable-env AUTOKERNEL_DISABLE_COPY_CAST_CLEANUP_PATCH=1"
+  },
+  "repo_commit": null,
+  "scenario": {
+    "batch_size": 1,
+    "device": "npu",
+    "dtype": "bfloat16",
+    "input_len": 128,
+    "model_name": "01-ai/Yi-6B",
+    "output_len": 1,
+    "pp_size": 1,
+    "tp_size": 1
+  },
+  "schema_version": 1,
+  "status": "eligible",
+  "touched_targets": [
+    "copy_cast",
+    "copy_cast_cleanup",
+    "autokernel_runtime_patches/memory_copy_cast_cleanup.py"
+  ],
+  "verdict": "keep"
+}

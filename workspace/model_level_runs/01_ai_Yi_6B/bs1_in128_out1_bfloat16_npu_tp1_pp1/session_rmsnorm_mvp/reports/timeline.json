@@ -1,0 +1,53 @@
+{
+  "baseline": {
+    "experiment_id": "exp_a9b1628d",
+    "experiment_json": "baseline/experiment.json",
+    "state_id": "configured_session",
+    "state_json": "baseline/state.json"
+  },
+  "experiments": [
+    {
+      "action_ids": [
+        "operator.fused_rmsnorm"
+      ],
+      "after_metrics_valid": false,
+      "after_primary_value": 0.022036999999999998,
+      "automation_phase": "03_apply_model_level_passes",
+      "before_primary_value": 0.022036999999999998,
+      "candidate_ids": [
+        "operator.fused_rmsnorm"
+      ],
+      "correctness_json": "experiments/exp_df13a06f_operator_fused_rmsnorm/verify/correctness.json",
+      "correctness_pass": false,
+      "experiment_dir": "experiments/exp_df13a06f_operator_fused_rmsnorm",
+      "experiment_id": "exp_df13a06f",
+      "experiment_kind": "variant",
+      "experiment_status": "succeeded",
+      "failure_scope": "correctness",
+      "failure_stage": "verify",
+      "final_status": "reverted",
+      "measure_json": "experiments/exp_df13a06f_operator_fused_rmsnorm/measure/measure.json",
+      "measure_status": "skipped_correctness_failed",
+      "patch_snapshot_status": "archived",
+      "plan_id": "plan_2884b5bf",
+      "primary_improvement": 0.0,
+      "primary_metric": "latency_s",
+      "recorded_phase": "05_record_and_finish",
+      "result_json": "experiments/exp_df13a06f_operator_fused_rmsnorm/result.json",
+      "retryable": false,
+      "state_after_json": "experiments/exp_df13a06f_operator_fused_rmsnorm/state_after.json",
+      "variant_ids": [
+        "rmsnorm_fusion:operator.fused_rmsnorm"
+      ],
+      "verdict": "revert",
+      "verdict_reason": "correctness failed"
+    }
+  ],
+  "schema_version": 1,
+  "session": {
+    "model_slug": "01_ai_Yi_6B",
+    "scenario_slug": "bs1_in128_out1_bfloat16_npu_tp1_pp1",
+    "session_dir_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp",
+    "session_id": "session_rmsnorm_mvp"
+  }
+}

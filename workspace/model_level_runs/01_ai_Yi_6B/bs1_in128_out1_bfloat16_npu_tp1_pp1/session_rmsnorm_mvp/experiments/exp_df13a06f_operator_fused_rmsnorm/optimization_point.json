@@ -1,0 +1,122 @@
+{
+  "action_id": "operator.fused_rmsnorm",
+  "after_metrics": {
+    "cosine": {
+      "direction": "higher_is_better",
+      "name": "cosine",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 1.0
+    },
+    "latency_s": {
+      "direction": "lower_is_better",
+      "name": "latency_s",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "s",
+      "value": 0.022036999999999998
+    }
+  },
+  "base_state_id": "exp_a9b1628d",
+  "before_metrics": {
+    "cosine": {
+      "direction": "higher_is_better",
+      "name": "cosine",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 1.0
+    },
+    "latency_s": {
+      "direction": "lower_is_better",
+      "name": "latency_s",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "s",
+      "value": 0.022036999999999998
+    }
+  },
+  "candidate_id": "operator.fused_rmsnorm",
+  "composition": {
+    "conflicts": [],
+    "cost": 0.2,
+    "dependencies": [],
+    "eligible": false,
+    "ineligible_reason": "failure_stage:verify",
+    "risk": 0.15,
+    "unlocks": []
+  },
+  "correctness": {
+    "metrics": {
+      "max_abs_error": {
+        "direction": "lower_is_better",
+        "name": "max_abs_error",
+        "noise": 0.0,
+        "phase": "e2e",
+        "unit": "",
+        "value": 0.25
+      },
+      "mean_abs_error": {
+        "direction": "lower_is_better",
+        "name": "mean_abs_error",
+        "noise": 0.0,
+        "phase": "e2e",
+        "unit": "",
+        "value": 0.02723344974219799
+      }
+    },
+    "pass": false
+  },
+  "experiment_id": "exp_df13a06f",
+  "family": "operator",
+  "improvement": {
+    "metrics": {
+      "cosine": 0.0,
+      "latency_s": 0.0
+    },
+    "primary_improvement": 0.0,
+    "primary_metric": "latency_s"
+  },
+  "ineligible_reason": "failure_stage:verify",
+  "modified_files": [
+    "sitecustomize.py"
+  ],
+  "patch_file": "experiments/exp_df13a06f_operator_fused_rmsnorm/apply/actions/operator_fused_rmsnorm/patch.patch",
+  "patch_sha256": "92aac15916db25804e3a3adcf6383183aecdb3b61c5705f680b8bbdad811b434",
+  "phase": "operator_fusion",
+  "point_id": "point_operator_fused_rmsnorm_exp_df13a06f",
+  "replay": {
+    "apply_command": "git apply experiments/exp_df13a06f_operator_fused_rmsnorm/apply/actions/operator_fused_rmsnorm/patch.patch",
+    "artifacts": {
+      "experiment_json": "experiments/exp_df13a06f_operator_fused_rmsnorm/experiment.json",
+      "patch_final_status": "reverted",
+      "patch_handle_status": "applied",
+      "patch_manifest": "experiments/exp_df13a06f_operator_fused_rmsnorm/apply/actions/operator_fused_rmsnorm/patch_manifest.json",
+      "result_json": "experiments/exp_df13a06f_operator_fused_rmsnorm/result.json",
+      "state_after_json": "experiments/exp_df13a06f_operator_fused_rmsnorm/state_after.json"
+    },
+    "measure_command": null,
+    "primary_metric": "latency_s",
+    "verify_command": "python -m model_level_pipeline.tools.source_patch_verify --module transformers --class-name AutoModelForCausalLM --pretrained /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/models/yi_6b --input-shape 1,128 --dtype bfloat16 --device npu --workspace /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/verify_workspace --dataset-path /mnt/model/experiments/users/test7_1/cb/autokernel/data/prompts_real.jsonl --prompt-field prompt --max-samples 1 --max-input-tokens 128 --disable-env AUTOKERNEL_DISABLE_NPU_RMSNORM_PATCH=1"
+  },
+  "repo_commit": null,
+  "scenario": {
+    "batch_size": 1,
+    "device": "npu",
+    "dtype": "bfloat16",
+    "input_len": 128,
+    "model_name": "01-ai/Yi-6B",
+    "output_len": 1,
+    "pp_size": 1,
+    "tp_size": 1
+  },
+  "schema_version": 1,
+  "status": "ineligible",
+  "touched_targets": [
+    "rmsnorm",
+    "rmsnorm_fusion",
+    "sitecustomize.py"
+  ],
+  "verdict": "revert"
+}

@@ -1,0 +1,21 @@
+{
+  "action_id": "operator.fused_rmsnorm",
+  "action_index": 0,
+  "apply_command": "git apply --whitespace=nowarn /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/actions/operator.fused_rmsnorm/applied.patch",
+  "backup_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/actions/operator.fused_rmsnorm/backups",
+  "candidate_id": "operator.fused_rmsnorm",
+  "check_command": "git apply --check --whitespace=nowarn /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/actions/operator.fused_rmsnorm/applied.patch",
+  "experiment_id": "exp_df13a06f",
+  "final_status": "reverted",
+  "modified_files": [
+    "sitecustomize.py"
+  ],
+  "patch_sha256": "92aac15916db25804e3a3adcf6383183aecdb3b61c5705f680b8bbdad811b434",
+  "recorded_patch": "apply/actions/operator_fused_rmsnorm/patch.patch",
+  "recorded_patch_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/experiments/exp_df13a06f_operator_fused_rmsnorm/apply/actions/operator_fused_rmsnorm/patch.patch",
+  "recorded_patch_sha256": "92aac15916db25804e3a3adcf6383183aecdb3b61c5705f680b8bbdad811b434",
+  "schema_version": 1,
+  "snapshot_status": "archived",
+  "source_patch": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_rmsnorm_mvp/patches/available/operator.fused_rmsnorm.patch",
+  "status": "applied"
+}

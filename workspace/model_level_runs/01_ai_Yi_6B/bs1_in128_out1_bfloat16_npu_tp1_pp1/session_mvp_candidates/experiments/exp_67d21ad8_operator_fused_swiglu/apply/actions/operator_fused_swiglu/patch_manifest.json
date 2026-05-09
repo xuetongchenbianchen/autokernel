@@ -1,0 +1,21 @@
+{
+  "action_id": "operator.fused_swiglu",
+  "action_index": 0,
+  "apply_command": "git apply --whitespace=nowarn /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/actions/operator.fused_swiglu/applied.patch",
+  "backup_dir": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/actions/operator.fused_swiglu/backups",
+  "candidate_id": "operator.fused_swiglu",
+  "check_command": "git apply --check --whitespace=nowarn /mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/actions/operator.fused_swiglu/applied.patch",
+  "experiment_id": "exp_67d21ad8",
+  "final_status": "kept",
+  "modified_files": [
+    "autokernel_runtime_patches/operator_fused_swiglu.py"
+  ],
+  "patch_sha256": "3b5584c149bf7eb234c8fe4a54eec0b464c993d7274d84ac04fcea7a5c70d98e",
+  "recorded_patch": "apply/actions/operator_fused_swiglu/patch.patch",
+  "recorded_patch_abs": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/experiments/exp_67d21ad8_operator_fused_swiglu/apply/actions/operator_fused_swiglu/patch.patch",
+  "recorded_patch_sha256": "3b5584c149bf7eb234c8fe4a54eec0b464c993d7274d84ac04fcea7a5c70d98e",
+  "schema_version": 1,
+  "snapshot_status": "archived",
+  "source_patch": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/patches/available/operator.fused_swiglu.patch",
+  "status": "applied"
+}

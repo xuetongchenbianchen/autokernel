@@ -1,0 +1,14 @@
+{
+  "applied_candidates": [
+    "attention.mask_cache"
+  ],
+  "baseline_experiment_id": "exp_8c3ae619",
+  "current_experiment_id": "exp_fe0723e5",
+  "facts": [],
+  "model_id": "01-ai/Yi-6B",
+  "moved_on_candidates": {},
+  "no_gain_rounds": 0,
+  "reverted_candidates": {},
+  "state_id": "configured_session",
+  "status": "recording"
+}

@@ -1,0 +1,82 @@
+--- a/autokernel_runtime_patches/operator_fused_swiglu.py
++++ b/autokernel_runtime_patches/operator_fused_swiglu.py
+@@ -1,2 +1,78 @@
+-"""Placeholder for SwiGLU fusion runtime experiments."""
++"""Patch Llama MLP to use torch_npu.npu_swiglu where it is safe."""
+ 
++from __future__ import annotations
++
++import builtins
++import os
++import sys
++
++
++def _enabled(name: str) -> bool:
++    return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
++
++
++def _patch(module: object) -> None:
++    if _enabled("AUTOKERNEL_DISABLE_NPU_SWIGLU_PATCH"):
++        return
++    cls = getattr(module, "LlamaMLP", None)
++    if cls is None or getattr(cls, "_autokernel_npu_swiglu_patched", False):
++        return
++    original_forward = getattr(cls, "forward", None)
++    if original_forward is None:
++        return
++
++    def _forward(self, x):
++        if _enabled("AUTOKERNEL_DISABLE_NPU_SWIGLU_PATCH"):
++            return original_forward(self, x)
++        try:
++            import torch
++            import torch_npu
++
++            if not getattr(x, "is_npu", False):
++                return original_forward(self, x)
++            if getattr(self, "act_fn", None) is None or getattr(self.act_fn, "__name__", "") not in {"silu", "silu_python"}:
++                return original_forward(self, x)
++            gate = self.gate_proj(x)
++            up = self.up_proj(x)
++            if gate.dtype not in (torch.float16, torch.bfloat16, torch.float32):
++                return original_forward(self, x)
++            fused_input = torch.cat((gate, up), dim=-1)
++            hidden = torch_npu.npu_swiglu(fused_input, dim=-1)
++            if isinstance(hidden, (tuple, list)):
++                hidden = hidden[0]
++            return self.down_proj(hidden)
++        except Exception:
++            return original_forward(self, x)
++
++    cls._autokernel_original_forward = original_forward
++    cls._autokernel_npu_swiglu_patched = True
++    cls.forward = _forward
++
++
++def _try_patch() -> None:
++    module = sys.modules.get("transformers.models.llama.modeling_llama")
++    if module is not None:
++        _patch(module)
++
++
++def _install_import_hook() -> None:
++    if _enabled("AUTOKERNEL_DISABLE_NPU_SWIGLU_PATCH"):
++        return
++    if getattr(builtins, "_autokernel_llama_swiglu_import_hook", False):
++        _try_patch()
++        return
++    original_import = builtins.__import__
++
++    def _import(name, globals=None, locals=None, fromlist=(), level=0):
++        module = original_import(name, globals, locals, fromlist, level)
++        if name == "transformers.models.llama.modeling_llama" or name.startswith("transformers"):
++            _try_patch()
++        return module
++
++    builtins.__import__ = _import
++    builtins._autokernel_llama_swiglu_import_hook = True
++    builtins._autokernel_llama_swiglu_original_import = original_import
++    _try_patch()
++
++
++_install_import_hook()

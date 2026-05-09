@@ -1,0 +1,255 @@
+{
+  "beam_state": {
+    "candidate_ids": [
+      "memory.copy_cast_cleanup"
+    ],
+    "expected_gain": 0.02992915384615391,
+    "families": [
+      "copy_cast_cleanup"
+    ],
+    "id": "beam_580225d1",
+    "parent_id": null,
+    "score": 0.11192915384615384,
+    "variant_ids": [
+      "copy_cast_cleanup:memory.copy_cast_cleanup"
+    ],
+    "variants": [
+      {
+        "candidate": {
+          "action_id": "memory.copy_cast_cleanup",
+          "category": "memory",
+          "conflicts": [],
+          "cost": 0.2,
+          "dependencies": [],
+          "expected_local_speedup": 1.3,
+          "id": "memory.copy_cast_cleanup",
+          "match_tokens": [
+            "aten::to",
+            "aten::_to_copy",
+            "aten::copy_",
+            "aclnnCast",
+            "npu::_npu_dtype_cast",
+            "acl_memcpy_device_to_device",
+            "aclnnInplaceCopy"
+          ],
+          "name": "Copy/Cast Cleanup",
+          "op_level_drilldown": false,
+          "phase": "e2e",
+          "prerequisites": [
+            "device:npu"
+          ],
+          "rationale": "dtype/device/layout conversion and tensor copy time is model-level overhead, often caused by repeated .to(), non-contiguous layouts, or masks/caches rebuilt on the wrong device.",
+          "risk": 0.1,
+          "strategy_phase": "model_cleanup",
+          "strategy_priority": 0,
+          "strategy_target": "copy_cast_cleanup",
+          "suggested_action": "Align dtype/device/layout at module boundaries; cache masks, cos/sin and constants on NPU; remove repeated .to()/contiguous()/copy paths before writing new kernels.",
+          "tags": [
+            "copy_cast_cleanup",
+            "copy_cast",
+            "dtype_policy",
+            "layout_cleanup",
+            "memory"
+          ],
+          "target": "copy_cast",
+          "tool_hooks": [
+            "tools.profile",
+            "tools.verify"
+          ],
+          "unlocks": []
+        },
+        "candidate_id": "memory.copy_cast_cleanup",
+        "expected_gain": 0.029929153846153855,
+        "family": "copy_cast_cleanup",
+        "id": "copy_cast_cleanup:memory.copy_cast_cleanup",
+        "rank": 0,
+        "reason": "choose memory.copy_cast_cleanup: bottleneck=copy_cast, severity=0.130, confidence=0.88, candidate_tags=copy_cast_cleanup,dtype_policy,layout_cleanup, expected_gain=0.030, score=0.112, evidence=copy/cast ratio=12.97%; aclnnCast_CastAiCore_Cast; aclnnInplaceCopy_TransposeAiCore_Transpose",
+        "score": 0.11192915384615384
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "action_id": "memory.copy_cast_cleanup",
+      "category": "memory",
+      "conflicts": [],
+      "cost": 0.2,
+      "dependencies": [],
+      "expected_local_speedup": 1.3,
+      "id": "memory.copy_cast_cleanup",
+      "match_tokens": [
+        "aten::to",
+        "aten::_to_copy",
+        "aten::copy_",
+        "aclnnCast",
+        "npu::_npu_dtype_cast",
+        "acl_memcpy_device_to_device",
+        "aclnnInplaceCopy"
+      ],
+      "name": "Copy/Cast Cleanup",
+      "op_level_drilldown": false,
+      "phase": "e2e",
+      "prerequisites": [
+        "device:npu"
+      ],
+      "rationale": "dtype/device/layout conversion and tensor copy time is model-level overhead, often caused by repeated .to(), non-contiguous layouts, or masks/caches rebuilt on the wrong device.",
+      "risk": 0.1,
+      "strategy_phase": "model_cleanup",
+      "strategy_priority": 0,
+      "strategy_target": "copy_cast_cleanup",
+      "suggested_action": "Align dtype/device/layout at module boundaries; cache masks, cos/sin and constants on NPU; remove repeated .to()/contiguous()/copy paths before writing new kernels.",
+      "tags": [
+        "copy_cast_cleanup",
+        "copy_cast",
+        "dtype_policy",
+        "layout_cleanup",
+        "memory"
+      ],
+      "target": "copy_cast",
+      "tool_hooks": [
+        "tools.profile",
+        "tools.verify"
+      ],
+      "unlocks": []
+    }
+  ],
+  "combination": {
+    "beam_state": {
+      "candidate_ids": [
+        "memory.copy_cast_cleanup"
+      ],
+      "expected_gain": 0.02992915384615391,
+      "families": [
+        "copy_cast_cleanup"
+      ],
+      "id": "beam_580225d1",
+      "parent_id": null,
+      "score": 0.11192915384615384,
+      "variant_ids": [
+        "copy_cast_cleanup:memory.copy_cast_cleanup"
+      ],
+      "variants": [
+        {
+          "candidate": {
+            "action_id": "memory.copy_cast_cleanup",
+            "category": "memory",
+            "conflicts": [],
+            "cost": 0.2,
+            "dependencies": [],
+            "expected_local_speedup": 1.3,
+            "id": "memory.copy_cast_cleanup",
+            "match_tokens": [
+              "aten::to",
+              "aten::_to_copy",
+              "aten::copy_",
+              "aclnnCast",
+              "npu::_npu_dtype_cast",
+              "acl_memcpy_device_to_device",
+              "aclnnInplaceCopy"
+            ],
+            "name": "Copy/Cast Cleanup",
+            "op_level_drilldown": false,
+            "phase": "e2e",
+            "prerequisites": [
+              "device:npu"
+            ],
+            "rationale": "dtype/device/layout conversion and tensor copy time is model-level overhead, often caused by repeated .to(), non-contiguous layouts, or masks/caches rebuilt on the wrong device.",
+            "risk": 0.1,
+            "strategy_phase": "model_cleanup",
+            "strategy_priority": 0,
+            "strategy_target": "copy_cast_cleanup",
+            "suggested_action": "Align dtype/device/layout at module boundaries; cache masks, cos/sin and constants on NPU; remove repeated .to()/contiguous()/copy paths before writing new kernels.",
+            "tags": [
+              "copy_cast_cleanup",
+              "copy_cast",
+              "dtype_policy",
+              "layout_cleanup",
+              "memory"
+            ],
+            "target": "copy_cast",
+            "tool_hooks": [
+              "tools.profile",
+              "tools.verify"
+            ],
+            "unlocks": []
+          },
+          "candidate_id": "memory.copy_cast_cleanup",
+          "expected_gain": 0.029929153846153855,
+          "family": "copy_cast_cleanup",
+          "id": "copy_cast_cleanup:memory.copy_cast_cleanup",
+          "rank": 0,
+          "reason": "choose memory.copy_cast_cleanup: bottleneck=copy_cast, severity=0.130, confidence=0.88, candidate_tags=copy_cast_cleanup,dtype_policy,layout_cleanup, expected_gain=0.030, score=0.112, evidence=copy/cast ratio=12.97%; aclnnCast_CastAiCore_Cast; aclnnInplaceCopy_TransposeAiCore_Transpose",
+          "score": 0.11192915384615384
+        }
+      ]
+    },
+    "id": "combo_bb11d65e",
+    "rank": 0,
+    "reason": "choose combination beam_580225d1: variants=memory.copy_cast_cleanup(family=copy_cast_cleanup, expected_gain=0.030, score=0.112), expected_gain=0.030, score=0.112",
+    "rejected": [],
+    "truncated": false
+  },
+  "expected_cost": 0.2,
+  "expected_gain": 0.02992915384615391,
+  "expected_risk": 0.1,
+  "experiment_kind": "variant",
+  "id": "plan_233e5f2c",
+  "reason": "choose combination beam_580225d1: variants=memory.copy_cast_cleanup(family=copy_cast_cleanup, expected_gain=0.030, score=0.112), expected_gain=0.030, score=0.112",
+  "variant_ids": [
+    "copy_cast_cleanup:memory.copy_cast_cleanup"
+  ],
+  "variants": [
+    {
+      "candidate": {
+        "action_id": "memory.copy_cast_cleanup",
+        "category": "memory",
+        "conflicts": [],
+        "cost": 0.2,
+        "dependencies": [],
+        "expected_local_speedup": 1.3,
+        "id": "memory.copy_cast_cleanup",
+        "match_tokens": [
+          "aten::to",
+          "aten::_to_copy",
+          "aten::copy_",
+          "aclnnCast",
+          "npu::_npu_dtype_cast",
+          "acl_memcpy_device_to_device",
+          "aclnnInplaceCopy"
+        ],
+        "name": "Copy/Cast Cleanup",
+        "op_level_drilldown": false,
+        "phase": "e2e",
+        "prerequisites": [
+          "device:npu"
+        ],
+        "rationale": "dtype/device/layout conversion and tensor copy time is model-level overhead, often caused by repeated .to(), non-contiguous layouts, or masks/caches rebuilt on the wrong device.",
+        "risk": 0.1,
+        "strategy_phase": "model_cleanup",
+        "strategy_priority": 0,
+        "strategy_target": "copy_cast_cleanup",
+        "suggested_action": "Align dtype/device/layout at module boundaries; cache masks, cos/sin and constants on NPU; remove repeated .to()/contiguous()/copy paths before writing new kernels.",
+        "tags": [
+          "copy_cast_cleanup",
+          "copy_cast",
+          "dtype_policy",
+          "layout_cleanup",
+          "memory"
+        ],
+        "target": "copy_cast",
+        "tool_hooks": [
+          "tools.profile",
+          "tools.verify"
+        ],
+        "unlocks": []
+      },
+      "candidate_id": "memory.copy_cast_cleanup",
+      "expected_gain": 0.029929153846153855,
+      "family": "copy_cast_cleanup",
+      "id": "copy_cast_cleanup:memory.copy_cast_cleanup",
+      "rank": 0,
+      "reason": "choose memory.copy_cast_cleanup: bottleneck=copy_cast, severity=0.130, confidence=0.88, candidate_tags=copy_cast_cleanup,dtype_policy,layout_cleanup, expected_gain=0.030, score=0.112, evidence=copy/cast ratio=12.97%; aclnnCast_CastAiCore_Cast; aclnnInplaceCopy_TransposeAiCore_Transpose",
+      "score": 0.11192915384615384
+    }
+  ]
+}

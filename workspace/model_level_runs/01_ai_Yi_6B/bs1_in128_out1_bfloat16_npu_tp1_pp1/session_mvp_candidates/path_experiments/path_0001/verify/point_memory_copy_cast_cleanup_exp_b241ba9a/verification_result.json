@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "producer": "model_level_pipeline.tools.source_patch_verify",
+  "model": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/models/yi_6b",
+  "input_shape": "1,128",
+  "dtype": "bfloat16",
+  "device": "npu",
+  "device_name": "npu",
+  "disable_env": "AUTOKERNEL_DISABLE_NPU_SWIGLU_PATCH=1,AUTOKERNEL_DISABLE_COPY_CAST_CLEANUP_PATCH=1,AUTOKERNEL_DISABLE_ATTENTION_MASK_CACHE_PATCH=1",
+  "summary": {
+    "kernels_replaced": 0
+  },
+  "reference": {
+    "output_shape": [
+      1,
+      10,
+      64000
+    ]
+  },
+  "optimized": {
+    "output_shape": [
+      1,
+      10,
+      64000
+    ],
+    "kernels_replaced": []
+  },
+  "verification": {
+    "correctness": "PASS",
+    "max_abs_error": 0.0,
+    "mean_abs_error": 0.0,
+    "atol": 0.002,
+    "rtol": 0.002,
+    "shapes_match": true
+  },
+  "workers": {
+    "reference": {
+      "label": "reference_disabled_patch",
+      "returncode": 0,
+      "duration_s": 18.826,
+      "stdout_tail": "",
+      "stderr_tail": "<frozen runpy>:128: RuntimeWarning: 'model_level_pipeline.tools.source_patch_verify' found in sys.modules after import of package 'model_level_pipeline.tools', but prior to execution of 'model_level_pipeline.tools.source_patch_verify'; this may result in unpredictable behaviour\n/mnt/model/experiments/users/test7_1/cb/autokernel/.venv/lib/python3.11/site-packages/torch_npu/utils/collect_env.py:58: UserWarning: Warning: The /usr/local/Ascend/ascend-toolkit/latest owner does not match the current owner.\n  warnings.warn(f\"Warning: The {path} owner does not match the current owner.\")\n/mnt/model/experiments/users/test7_1/cb/autokernel/.venv/lib/python3.11/site-packages/torch_npu/utils/collect_env.py:58: UserWarning: Warning: The /usr/local/Ascend/ascend-toolkit/8.3.RC1/aarch64-linux/ascend_toolkit_install.info owner does not match the current owner.\n  warnings.warn(f\"Warning: The {path} owner does not match the current owner.\")\n/mnt/model/experiments/users/test7_1/cb/autokernel/.venv/lib/python3.11/site-packages/torch_npu/utils/collect_env.py:58: UserWarning: Warning: The /usr/local/Ascend/ascend-toolkit/latest owner does not match the current owner.\n  warnings.warn(f\"Warning: The {path} owner does not match the current owner.\")\n/mnt/model/experiments/users/test7_1/cb/autokernel/.venv/lib/python3.11/site-packages/torch_npu/utils/collect_env.py:58: UserWarning: Warning: The /usr/local/Ascend/ascend-toolkit/8.3.RC1/aarch64-linux/ascend_toolkit_install.info owner does not match the current owner.\n  warnings.warn(f\"Warning: The {path} owner does not match the current owner.\")\n\nLoading weights:   0%|          | 0/291 [00:00<?, ?it/s]\nLoading weights: 100%|██████████| 291/291 [00:00<00:00, 37083.90it/s]\n",
+      "worker_json": {
+        "output_tensor": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/path_experiments/path_0001/verify/point_memory_copy_cast_cleanup_exp_b241ba9a/reference_output.pt",
+        "output_shape": [
+          1,
+          10,
+          64000
+        ],
+        "dtype": "torch.bfloat16",
+        "dataset": {
+          "path": "/mnt/model/experiments/users/test7_1/cb/autokernel/data/prompts_real.jsonl",
+          "format": "jsonl",
+          "prompt_field": "prompt",
+          "num_prompts": 1,
+          "min_chars": 17,
+          "max_chars": 17,
+          "avg_chars": 17.0,
+          "max_input_tokens": 128,
+          "tokenized_keys": [
+            "attention_mask",
+            "input_ids"
+          ],
+          "input_shape": [
+            1,
+            10
+          ]
+        }
+      }
+    },
+    "patched": {
+      "label": "patched_enabled",
+      "returncode": 0,
+      "duration_s": 18.602,
+      "stdout_tail": "",
+      "stderr_tail": "/mnt/model/experiments/users/test7_1/cb/autokernel/.venv/lib/python3.11/site-packages/torch_npu/utils/collect_env.py:58: UserWarning: Warning: The /usr/local/Ascend/ascend-toolkit/latest owner does not match the current owner.\n  warnings.warn(f\"Warning: The {path} owner does not match the current owner.\")\n/mnt/model/experiments/users/test7_1/cb/autokernel/.venv/lib/python3.11/site-packages/torch_npu/utils/collect_env.py:58: UserWarning: Warning: The /usr/local/Ascend/ascend-toolkit/8.3.RC1/aarch64-linux/ascend_toolkit_install.info owner does not match the current owner.\n  warnings.warn(f\"Warning: The {path} owner does not match the current owner.\")\n/mnt/model/experiments/users/test7_1/cb/autokernel/.venv/lib/python3.11/site-packages/torch_npu/utils/collect_env.py:58: UserWarning: Warning: The /usr/local/Ascend/ascend-toolkit/latest owner does not match the current owner.\n  warnings.warn(f\"Warning: The {path} owner does not match the current owner.\")\n/mnt/model/experiments/users/test7_1/cb/autokernel/.venv/lib/python3.11/site-packages/torch_npu/utils/collect_env.py:58: UserWarning: Warning: The /usr/local/Ascend/ascend-toolkit/8.3.RC1/aarch64-linux/ascend_toolkit_install.info owner does not match the current owner.\n  warnings.warn(f\"Warning: The {path} owner does not match the current owner.\")\n<frozen runpy>:128: RuntimeWarning: 'model_level_pipeline.tools.source_patch_verify' found in sys.modules after import of package 'model_level_pipeline.tools', but prior to execution of 'model_level_pipeline.tools.source_patch_verify'; this may result in unpredictable behaviour\n\nLoading weights:   0%|          | 0/291 [00:00<?, ?it/s]\nLoading weights: 100%|██████████| 291/291 [00:00<00:00, 37600.27it/s]\n",
+      "worker_json": {
+        "output_tensor": "/mnt/model/experiments/users/test7_1/cb/autokernel/workspace/model_level_runs/01_ai_Yi_6B/bs1_in128_out1_bfloat16_npu_tp1_pp1/session_mvp_candidates/path_experiments/path_0001/verify/point_memory_copy_cast_cleanup_exp_b241ba9a/patched_output.pt",
+        "output_shape": [
+          1,
+          10,
+          64000
+        ],
+        "dtype": "torch.bfloat16",
+        "dataset": {
+          "path": "/mnt/model/experiments/users/test7_1/cb/autokernel/data/prompts_real.jsonl",
+          "format": "jsonl",
+          "prompt_field": "prompt",
+          "num_prompts": 1,
+          "min_chars": 17,
+          "max_chars": 17,
+          "avg_chars": 17.0,
+          "max_input_tokens": 128,
+          "tokenized_keys": [
+            "attention_mask",
+            "input_ids"
+          ],
+          "input_shape": [
+            1,
+            10
+          ]
+        }
+      }
+    }
+  }
+}

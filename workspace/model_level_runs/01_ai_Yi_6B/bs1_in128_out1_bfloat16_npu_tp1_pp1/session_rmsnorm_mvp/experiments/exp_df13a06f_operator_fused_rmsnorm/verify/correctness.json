@@ -1,0 +1,37 @@
+{
+  "automation_phase": "03_apply_model_level_passes",
+  "candidate_ids": [
+    "operator.fused_rmsnorm"
+  ],
+  "correctness_pass": false,
+  "experiment_id": "exp_df13a06f",
+  "experiment_kind": "variant",
+  "failure_scope": "correctness",
+  "failure_stage": "verify",
+  "metrics": {
+    "max_abs_error": {
+      "direction": "lower_is_better",
+      "name": "max_abs_error",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 0.25
+    },
+    "mean_abs_error": {
+      "direction": "lower_is_better",
+      "name": "mean_abs_error",
+      "noise": 0.0,
+      "phase": "e2e",
+      "unit": "",
+      "value": 0.02723344974219799
+    }
+  },
+  "recorded_phase": "05_record_and_finish",
+  "retryable": false,
+  "schema_version": 1,
+  "variant_ids": [
+    "rmsnorm_fusion:operator.fused_rmsnorm"
+  ],
+  "verdict": "revert",
+  "verdict_reason": "correctness failed"
+}
