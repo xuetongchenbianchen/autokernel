@@ -13,8 +13,10 @@ from model_level_pipeline.analyzers.hotspot_analyzer import build_analysis_repor
 from model_level_pipeline.core.automation import build_operator_optimization_flow
 from model_level_pipeline.strategies.operator.drilldown import operator_drilldown_commands, operator_drilldown_targets
 from model_level_pipeline.core.decision import DecisionConfig, DecisionEngine
+from model_level_pipeline.core.optimization_point import OptimizationPoint, optimization_point_from_dict
+from model_level_pipeline.core.path_planner import PathPlannerConfig, plan_paths, plan_paths_from_report
 from model_level_pipeline.core.pipeline import OptimizationPipeline, build_model_workflow, build_plan_from_analysis, build_plan_from_artifacts
-from model_level_pipeline.core.schema import AnalysisReport, AnalysisSource, BeamState, Bottleneck, Candidate, CombinationPlan, Direction, Experiment, Hotspot, Metric, Objective, Phase, Plan, ProfileReport, Result, Scenario, Variant, Verdict
+from model_level_pipeline.core.schema import AnalysisReport, AnalysisSource, BeamState, Bottleneck, Candidate, CombinationPlan, Direction, Experiment, Hotspot, Metric, Objective, OpGroupStat, Phase, Plan, ProfileReport, Result, Scenario, Variant, Verdict
 from model_level_pipeline.core.state import OptimizationState
 from model_level_pipeline.executors.patch_executor import (
     ActionHandle,
@@ -26,6 +28,7 @@ from model_level_pipeline.executors.patch_executor import (
     build_dispatch_apply_fn,
     build_dispatch_revert_fn,
 )
+from model_level_pipeline.executors.path_runner import PathRunnerConfig, run_path_candidates
 from model_level_pipeline.executors.experiment_runner import (
     build_tool_command_plan,
     build_optimization_pipeline,
@@ -50,6 +53,7 @@ from model_level_pipeline.executors.real_session_runner import (
 from model_level_pipeline.executors.vertical_smoke_runner import run_vertical_slice
 from model_level_pipeline.infrastructure.artifacts import summarize_existing_tool_artifacts
 from model_level_pipeline.infrastructure.workspace import ExperimentPaths, SessionPaths
+from model_level_pipeline.reports.optimization_points import load_optimization_points_report
 from model_level_pipeline.reports.recorder import JsonExperimentRecorder
 from model_level_pipeline.strategies import all_actions, all_candidates, get_action, get_candidate, validate_registry
 from model_level_pipeline.strategies.memory import CopyCastCleanupPatchActor, CopyCastCleanupPatchActorError
@@ -379,6 +383,9 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(by_name["aten::to"].count, 2)
         self.assertEqual(by_name["aten::to"].sources, ("profile_report", "trace_summary"))
 
+    def test_profile_kernel_silu_classifies_as_fused_mlp(self):
+        self.assertEqual(classify_kernel("aclnnSilu_SiluAiCore_Swish"), "fused_mlp")
+
     def test_attribute_hotspots_groups_low_level_ops_into_model_targets(self):
         candidates = attribute_hotspots([
             TraceOpSummary("aten::to", 100.0, "unit"),
@@ -388,7 +395,8 @@ class PipelineTests(unittest.TestCase):
             TraceOpSummary("aten::transpose", 50.0, "unit"),
             TraceOpSummary("aclnnMean", 20.0, "unit"),
             TraceOpSummary("aclnnRsqrt", 20.0, "unit"),
-            TraceOpSummary("npu::npu_swiglu", 15.0, "unit"),
+            TraceOpSummary("fused_mlp", 20.0, "profile_report"),
+            TraceOpSummary("aclnnSilu_SiluAiCore_Swish", 15.0, "unit"),
             TraceOpSummary("aten::cat", 15.0, "unit"),
             TraceOpSummary("aten::matmul", 60.0, "unit"),
         ])
@@ -2922,7 +2930,30 @@ class ExperimentRunnerAssemblyTests(unittest.TestCase):
 
     def test_real_session_rejects_unimplemented_candidate_apply_scope(self):
         with self.assertRaises(ValueError):
-            real_session_candidates(("operator.fused_rmsnorm",))
+            real_session_candidates(("operator.fused_rope",))
+
+    def test_real_session_accepts_low_ratio_swiglu_group_evidence(self):
+        from model_level_pipeline.executors.real_session_runner import _candidate_has_analysis_evidence
+
+        scenario = Scenario(model_name="unit")
+        analysis = AnalysisReport(
+            profile_id="unit",
+            scenario=scenario,
+            metrics={},
+            hot_groups=(
+                OpGroupStat(
+                    group="swiglu",
+                    phase=Phase.E2E,
+                    time_ms=2.0,
+                    ratio=0.02,
+                    count=32,
+                    avg_us=62.5,
+                    ops=(),
+                ),
+            ),
+            hotspots=(),
+        )
+        self.assertTrue(_candidate_has_analysis_evidence(get_candidate("operator.fused_swiglu"), analysis))
 
     def test_real_session_runs_fake_profile_verify_patch_session(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -3731,6 +3762,89 @@ class ActionDispatchTests(unittest.TestCase):
             with self.assertRaises(ActionNotImplementedError) as raised:
                 dispatcher.apply_candidate(candidate, context, dry_run=False)
         self.assertIn("attention.mask_cache requires an explicit patch file", str(raised.exception))
+
+    def test_fused_rmsnorm_handler_applies_and_reverts_explicit_patch(self):
+        candidate = get_candidate("operator.fused_rmsnorm")
+        dispatcher = ActionDispatcher()
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            repo.mkdir()
+            target = repo / "modeling.py"
+            target.write_text(
+                "variance = hidden_states.pow(2).mean(-1, keepdim=True)\n"
+                "hidden_states = hidden_states * torch.rsqrt(variance + self.variance_epsilon)\n"
+            )
+            patch_dir = Path(tmp) / "patches"
+            patch_dir.mkdir()
+            patch = patch_dir / "operator.fused_rmsnorm.patch"
+            patch.write_text(
+                """diff --git a/modeling.py b/modeling.py
+--- a/modeling.py
++++ b/modeling.py
+@@ -1,2 +1,2 @@
+-variance = hidden_states.pow(2).mean(-1, keepdim=True)
+-hidden_states = hidden_states * torch.rsqrt(variance + self.variance_epsilon)
++# fused RMSNorm path with original fallback is supplied by reviewed patch
++hidden_states = fused_rmsnorm(hidden_states)
+"""
+            )
+            context = ActionContext(
+                repo_dir=repo,
+                workspace=Path(tmp) / "workspace",
+                metadata={"patches": {"operator.fused_rmsnorm": str(patch)}},
+            )
+            handle = dispatcher.apply_candidate(candidate, context, dry_run=False)
+            self.assertEqual(handle.status, "applied")
+            self.assertTrue(handle.reversible)
+            self.assertEqual(handle.artifacts["modified_files"], "modeling.py")
+            self.assertIn("patch_sha256", handle.artifacts)
+            self.assertIn("fused_rmsnorm", target.read_text())
+
+            dispatcher.revert(handle, context)
+            self.assertIn("torch.rsqrt", target.read_text())
+
+    def test_fused_swiglu_handler_applies_and_reverts_explicit_patch(self):
+        candidate = get_candidate("operator.fused_swiglu")
+        dispatcher = ActionDispatcher()
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            repo.mkdir()
+            target = repo / "mlp.py"
+            target.write_text("hidden = torch.nn.functional.silu(gate) * up\n")
+            patch_dir = Path(tmp) / "patches"
+            patch_dir.mkdir()
+            patch = patch_dir / "operator.fused_swiglu.patch"
+            patch.write_text(
+                """diff --git a/mlp.py b/mlp.py
+--- a/mlp.py
++++ b/mlp.py
+@@ -1 +1 @@
+-hidden = torch.nn.functional.silu(gate) * up
++hidden = fused_swiglu(gate, up)
+"""
+            )
+            context = ActionContext(
+                repo_dir=repo,
+                workspace=Path(tmp) / "workspace",
+                metadata={"patches": {"operator.fused_swiglu": str(patch)}},
+            )
+            handle = dispatcher.apply_candidate(candidate, context, dry_run=False)
+            self.assertEqual(handle.status, "applied")
+            self.assertTrue(handle.reversible)
+            self.assertEqual(handle.artifacts["modified_files"], "mlp.py")
+            self.assertEqual(target.read_text(), "hidden = fused_swiglu(gate, up)\n")
+
+            dispatcher.revert(handle, context)
+            self.assertEqual(target.read_text(), "hidden = torch.nn.functional.silu(gate) * up\n")
+
+    def test_fused_rmsnorm_execute_requires_explicit_patch(self):
+        candidate = get_candidate("operator.fused_rmsnorm")
+        dispatcher = ActionDispatcher()
+        with tempfile.TemporaryDirectory() as tmp:
+            context = ActionContext(repo_dir=Path(tmp), workspace=Path(tmp) / "workspace")
+            with self.assertRaises(ActionNotImplementedError) as raised:
+                dispatcher.apply_candidate(candidate, context, dry_run=False)
+        self.assertIn("operator.fused_rmsnorm requires an explicit patch file", str(raised.exception))
 
     def test_copy_cast_cleanup_handler_rejects_unapplicable_patch_before_modifying_files(self):
         candidate = get_candidate("memory.copy_cast_cleanup")
@@ -5044,6 +5158,376 @@ class SessionTimelineTests(unittest.TestCase):
 
             self.assertFalse((Path(tmp) / "reports" / "timeline.json").exists())
             self.assertFalse((Path(tmp) / "reports" / "summary.md").exists())
+
+
+class OptimizationPointAndPathPlannerTests(unittest.TestCase):
+    def _make_session_paths(self, tmp: str) -> SessionPaths:
+        return SessionPaths(
+            root=Path(tmp) / "model_level_runs",
+            model_slug="unit",
+            scenario_slug="bs1_fp16_npu",
+            session_id="session_points",
+        )
+
+    def _record_patch_experiment(
+        self,
+        tmp: str,
+        session_paths: SessionPaths,
+        state: OptimizationState,
+        *,
+        candidate_id: str = "memory.copy_cast_cleanup",
+        experiment_id: str = "exp_memory",
+        target_file: str = "model.py",
+        before_line: str = "x = tensor.to('npu')",
+        after_line: str = "x = tensor",
+        before_value: float = 10.0,
+        after_value: float = 8.0,
+        verdict: Verdict = Verdict.KEEP,
+    ) -> dict:
+        scenario = Scenario(model_name="unit")
+        candidate = get_candidate(candidate_id)
+        repo = Path(tmp) / f"repo_{experiment_id}"
+        repo.mkdir()
+        (repo / target_file).write_text(before_line + "\n", encoding="utf-8")
+        patch = Path(tmp) / f"{experiment_id}.patch"
+        patch.write_text(
+            f"diff --git a/{target_file} b/{target_file}\n"
+            f"--- a/{target_file}\n"
+            f"+++ b/{target_file}\n"
+            "@@ -1 +1 @@\n"
+            f"-{before_line}\n"
+            f"+{after_line}\n",
+            encoding="utf-8",
+        )
+        dispatcher = ActionDispatcher()
+        context = ActionContext(
+            repo_dir=repo,
+            workspace=session_paths.session_dir,
+            metadata={"patches": {candidate_id: str(patch)}},
+        )
+        plan = Plan(
+            id=f"plan_{experiment_id}",
+            candidates=(candidate,),
+            reason=f"choose {candidate_id}",
+            expected_gain=0.1,
+            expected_risk=candidate.risk,
+            expected_cost=candidate.cost,
+        )
+        handle = dispatcher.apply_plan(plan, context, dry_run=False).mark_final_status("kept")
+        experiment = Experiment(
+            id=experiment_id,
+            parent_state_id="root",
+            plan=plan,
+            scenario=scenario,
+        )
+        experiment.result = Result(
+            experiment_id=experiment_id,
+            candidate_ids=(candidate_id,),
+            correctness_pass=True,
+            correctness_metrics={"cosine": Metric("cosine", 1.0, "", Direction.HIGHER_IS_BETTER)},
+            before_metrics={"tpot_ms": Metric("tpot_ms", before_value, "ms", Direction.LOWER_IS_BETTER)},
+            after_metrics={"tpot_ms": Metric("tpot_ms", after_value, "ms", Direction.LOWER_IS_BETTER)},
+            verdict=verdict,
+            verdict_reason="unit point",
+            artifacts={
+                "plan_handle": handle,
+                "primary_metric": "tpot_ms",
+                "verification_command": "python verify.py --unit",
+            },
+        )
+        state.register_experiment(experiment)
+        JsonExperimentRecorder(Path(tmp) / "unused", session_paths=session_paths)(experiment, state)
+        latest = json.loads(session_paths.latest_experiment_json.read_text(encoding="utf-8"))
+        exp_dir = session_paths.session_dir / latest["experiment_dir"]
+        return json.loads((exp_dir / "optimization_point.json").read_text(encoding="utf-8"))
+
+    def test_session_recorder_writes_optimization_point_and_pool_from_patch_evidence(self):
+        state = OptimizationState(state_id="state", model_id="unit")
+        with tempfile.TemporaryDirectory() as tmp:
+            session_paths = self._make_session_paths(tmp)
+            point = self._record_patch_experiment(tmp, session_paths, state)
+            report = json.loads((session_paths.reports_dir / "optimization_points.json").read_text(encoding="utf-8"))
+
+        self.assertEqual(point["status"], "eligible")
+        self.assertEqual(point["candidate_id"], "memory.copy_cast_cleanup")
+        self.assertEqual(point["action_id"], "memory.copy_cast_cleanup")
+        self.assertEqual(point["family"], "copy_cast_cleanup")
+        self.assertEqual(point["patch_file"], "experiments/exp_memory_memory_copy_cast_cleanup/apply/actions/memory_copy_cast_cleanup/patch.patch")
+        self.assertEqual(point["modified_files"], ["model.py"])
+        self.assertEqual(point["correctness"]["pass"], True)
+        self.assertAlmostEqual(point["improvement"]["primary_improvement"], 0.2)
+        self.assertEqual(point["replay"]["artifacts"]["patch_manifest"], "experiments/exp_memory_memory_copy_cast_cleanup/apply/actions/memory_copy_cast_cleanup/patch_manifest.json")
+        self.assertEqual(report["summary"]["eligible"], 1)
+        self.assertEqual(report["eligible_points"][0]["point_id"], point["point_id"])
+
+    def test_optimization_point_marks_failed_or_missing_patch_experiment_ineligible(self):
+        scenario = Scenario(model_name="unit")
+        state = OptimizationState(state_id="state", model_id="unit")
+        candidate = get_candidate("memory.copy_cast_cleanup")
+        experiment = Experiment(
+            id="exp_failed",
+            parent_state_id="root",
+            plan=Plan(
+                id="plan_failed",
+                candidates=(candidate,),
+                reason="unit failed",
+                expected_gain=0.1,
+                expected_risk=0.1,
+                expected_cost=0.1,
+            ),
+            scenario=scenario,
+        )
+        experiment.result = Result(
+            experiment_id="exp_failed",
+            candidate_ids=("memory.copy_cast_cleanup",),
+            correctness_pass=False,
+            correctness_metrics={},
+            before_metrics={"tpot_ms": Metric("tpot_ms", 10.0, "ms", Direction.LOWER_IS_BETTER)},
+            after_metrics={"tpot_ms": Metric("tpot_ms", 10.0, "ms", Direction.LOWER_IS_BETTER)},
+            after_metrics_valid=False,
+            failure_stage="verify",
+            verdict=Verdict.REVERT,
+            artifacts={"primary_metric": "tpot_ms"},
+        )
+        state.register_experiment(experiment)
+        with tempfile.TemporaryDirectory() as tmp:
+            session_paths = self._make_session_paths(tmp)
+            JsonExperimentRecorder(Path(tmp) / "unused", session_paths=session_paths)(experiment, state)
+            exp_dir = session_paths.experiments_dir / "exp_failed_memory_copy_cast_cleanup"
+            point = json.loads((exp_dir / "optimization_point.json").read_text(encoding="utf-8"))
+            report = json.loads((session_paths.reports_dir / "optimization_points.json").read_text(encoding="utf-8"))
+
+        self.assertEqual(point["status"], "ineligible")
+        self.assertEqual(point["ineligible_reason"], "failure_stage:verify")
+        self.assertEqual(report["summary"]["eligible"], 0)
+        self.assertEqual(report["summary"]["ineligible"], 1)
+
+    def test_path_planner_generates_read_only_paths_and_filters_conflicts(self):
+        scenario = Scenario(model_name="unit").to_dict()
+
+        def point(
+            candidate_id: str,
+            family: str,
+            modified_files: tuple[str, ...],
+            improvement: float,
+            *,
+            dependencies: tuple[str, ...] = (),
+            conflicts: tuple[str, ...] = (),
+        ) -> OptimizationPoint:
+            return optimization_point_from_dict({
+                "schema_version": 1,
+                "point_id": f"point_{candidate_id.replace('.', '_')}",
+                "experiment_id": f"exp_{candidate_id.replace('.', '_')}",
+                "candidate_id": candidate_id,
+                "action_id": candidate_id,
+                "family": family,
+                "phase": "unit",
+                "status": "eligible",
+                "verdict": "keep",
+                "patch_file": f"experiments/{candidate_id}/patch.patch",
+                "patch_sha256": f"{candidate_id}-sha",
+                "modified_files": list(modified_files),
+                "touched_targets": list(modified_files),
+                "scenario": scenario,
+                "correctness": {"pass": True},
+                "before_metrics": {"tpot_ms": {"value": 10.0, "direction": "lower_is_better"}},
+                "after_metrics": {"tpot_ms": {"value": 9.0, "direction": "lower_is_better"}},
+                "improvement": {"primary_metric": "tpot_ms", "primary_improvement": improvement},
+                "composition": {
+                    "dependencies": list(dependencies),
+                    "conflicts": list(conflicts),
+                    "unlocks": [],
+                    "risk": 0.1,
+                    "cost": 0.1,
+                    "eligible": True,
+                    "ineligible_reason": None,
+                },
+                "replay": {"apply_command": "git apply patch.patch", "artifacts": {}},
+            })
+
+        memory = point("memory.copy_cast_cleanup", "memory", ("model.py",), 0.20)
+        attention = point("attention.mask_cache", "attention", ("attention.py",), 0.12)
+        graph = point("graph.torch_compile", "graph", ("graph.py",), 0.25, conflicts=("attention.mask_cache",))
+        duplicate_file = point("operator.fused_rmsnorm", "operator", ("model.py",), 0.18)
+        paths = plan_paths(
+            (memory, attention, graph, duplicate_file),
+            config=PathPlannerConfig(max_path_len=2, beam_width=5),
+        )
+
+        path_sets = {tuple(path.candidate_ids) for path in paths}
+        self.assertIn(("memory.copy_cast_cleanup", "attention.mask_cache"), path_sets)
+        self.assertNotIn(("attention.mask_cache", "graph.torch_compile"), path_sets)
+        self.assertNotIn(("memory.copy_cast_cleanup", "operator.fused_rmsnorm"), path_sets)
+        self.assertTrue(any(rejected["reason"] == "candidate_conflict" for path in paths for rejected in path.rejected))
+        self.assertTrue(any(rejected["reason"] == "modified_file_overlap" for path in paths for rejected in path.rejected))
+
+    def test_path_planner_reads_points_report_and_writes_candidates(self):
+        state = OptimizationState(state_id="state", model_id="unit")
+        with tempfile.TemporaryDirectory() as tmp:
+            session_paths = self._make_session_paths(tmp)
+            self._record_patch_experiment(
+                tmp,
+                session_paths,
+                state,
+                candidate_id="memory.copy_cast_cleanup",
+                experiment_id="exp_memory",
+                target_file="model.py",
+                before_line="x = tensor.to('npu')",
+                after_line="x = tensor",
+                after_value=8.0,
+            )
+            self._record_patch_experiment(
+                tmp,
+                session_paths,
+                state,
+                candidate_id="attention.mask_cache",
+                experiment_id="exp_attention",
+                target_file="attention.py",
+                before_line="mask = build_attention_mask(seq_len)",
+                after_line="mask = get_cached_attention_mask(seq_len)",
+                after_value=8.8,
+            )
+            report_path = session_paths.reports_dir / "optimization_points.json"
+            points = load_optimization_points_report(report_path)
+            candidates_path = session_paths.reports_dir / "path_candidates.json"
+            paths = plan_paths_from_report(
+                report_path,
+                output_path=candidates_path,
+                config=PathPlannerConfig(max_path_len=2, beam_width=3),
+            )
+            payload = json.loads(candidates_path.read_text(encoding="utf-8"))
+
+        self.assertEqual(len(points), 2)
+        self.assertTrue(all(point.eligible for point in points))
+        self.assertTrue(paths)
+        self.assertIn(
+            {"memory.copy_cast_cleanup", "attention.mask_cache"},
+            [set(path.candidate_ids) for path in paths],
+        )
+        self.assertEqual(payload["schema_version"], 1)
+        self.assertIn("heuristic ordering only", payload["planner"]["scoring"])
+        self.assertEqual(payload["summary"]["eligible_points"], 2)
+
+    def test_path_runner_replays_path_and_writes_best_path_from_real_measurement(self):
+        state = OptimizationState(state_id="state", model_id="unit")
+        with tempfile.TemporaryDirectory() as tmp:
+            session_paths = self._make_session_paths(tmp)
+            self._record_patch_experiment(
+                tmp,
+                session_paths,
+                state,
+                candidate_id="memory.copy_cast_cleanup",
+                experiment_id="exp_memory",
+                target_file="model.py",
+                before_line="x = tensor.to('npu')",
+                after_line="x = tensor",
+                after_value=8.0,
+            )
+            self._record_patch_experiment(
+                tmp,
+                session_paths,
+                state,
+                candidate_id="attention.mask_cache",
+                experiment_id="exp_attention",
+                target_file="attention.py",
+                before_line="mask = build_attention_mask(seq_len)",
+                after_line="mask = get_cached_attention_mask(seq_len)",
+                after_value=8.8,
+            )
+            patch_repo = Path(tmp) / "path_repo"
+            patch_repo.mkdir()
+            (patch_repo / "model.py").write_text("x = tensor.to('npu')\n", encoding="utf-8")
+            (patch_repo / "attention.py").write_text("mask = build_attention_mask(seq_len)\n", encoding="utf-8")
+
+            points_report = session_paths.reports_dir / "optimization_points.json"
+            candidates_path = session_paths.reports_dir / "path_candidates.json"
+            plan_paths_from_report(
+                points_report,
+                output_path=candidates_path,
+                config=PathPlannerConfig(max_path_len=2, beam_width=3),
+            )
+            verify_calls = []
+
+            def verify_fn(path, point):
+                verify_calls.append(point.candidate_id)
+                return True, {"cosine": 1.0}
+
+            def measure_fn(path, points):
+                self.assertEqual(set(point.candidate_id for point in points), {"memory.copy_cast_cleanup", "attention.mask_cache"})
+                return {"tpot_ms": {"value": 7.0, "direction": "lower_is_better", "unit": "ms"}}
+
+            results = run_path_candidates(
+                path_candidates_json=candidates_path,
+                optimization_points_json=points_report,
+                patch_repo=patch_repo,
+                workspace=session_paths.session_dir,
+                verify_fn=verify_fn,
+                measure_fn=measure_fn,
+                config=PathRunnerConfig(primary_metric="tpot_ms", min_gain=0.01),
+                max_paths=1,
+            )
+            best = json.loads((session_paths.reports_dir / "best_path.json").read_text(encoding="utf-8"))
+            summary = (session_paths.reports_dir / "path_summary.md").read_text(encoding="utf-8")
+            result_path = session_paths.session_dir / "path_experiments" / results[0].path_id / "result.json"
+            result_exists = result_path.exists()
+
+            self.assertEqual((patch_repo / "model.py").read_text(encoding="utf-8"), "x = tensor.to('npu')\n")
+            self.assertEqual((patch_repo / "attention.py").read_text(encoding="utf-8"), "mask = build_attention_mask(seq_len)\n")
+
+        self.assertTrue(results)
+        self.assertEqual(results[0].final_verdict, "keep")
+        self.assertEqual(results[0].status, "verified")
+        self.assertAlmostEqual(results[0].primary_improvement, 0.3)
+        self.assertEqual(set(verify_calls), {"memory.copy_cast_cleanup", "attention.mask_cache"})
+        self.assertTrue(result_exists)
+        self.assertEqual(best["best_path"]["path_id"], results[0].path_id)
+        self.assertEqual(best["best_path"]["primary_improvement"], results[0].primary_improvement)
+        self.assertIn(results[0].path_id, summary)
+
+    def test_path_runner_stops_on_correctness_failure_and_reverts(self):
+        state = OptimizationState(state_id="state", model_id="unit")
+        with tempfile.TemporaryDirectory() as tmp:
+            session_paths = self._make_session_paths(tmp)
+            self._record_patch_experiment(
+                tmp,
+                session_paths,
+                state,
+                candidate_id="memory.copy_cast_cleanup",
+                experiment_id="exp_memory",
+                target_file="model.py",
+                before_line="x = tensor.to('npu')",
+                after_line="x = tensor",
+                after_value=8.0,
+            )
+            patch_repo = Path(tmp) / "path_repo"
+            patch_repo.mkdir()
+            (patch_repo / "model.py").write_text("x = tensor.to('npu')\n", encoding="utf-8")
+
+            points_report = session_paths.reports_dir / "optimization_points.json"
+            candidates_path = session_paths.reports_dir / "path_candidates.json"
+            plan_paths_from_report(
+                points_report,
+                output_path=candidates_path,
+                config=PathPlannerConfig(max_path_len=1, beam_width=1),
+            )
+
+            results = run_path_candidates(
+                path_candidates_json=candidates_path,
+                optimization_points_json=points_report,
+                patch_repo=patch_repo,
+                workspace=session_paths.session_dir,
+                verify_fn=lambda path, point: (False, {"cosine": 0.1}),
+                measure_fn=lambda path, points: self.fail("measure_fn should not run after correctness failure"),
+                config=PathRunnerConfig(primary_metric="tpot_ms", min_gain=0.01),
+            )
+            best = json.loads((session_paths.reports_dir / "best_path.json").read_text(encoding="utf-8"))
+
+            self.assertEqual((patch_repo / "model.py").read_text(encoding="utf-8"), "x = tensor.to('npu')\n")
+
+        self.assertEqual(results[0].final_verdict, "revert")
+        self.assertEqual(results[0].failure_stage, "verify")
+        self.assertEqual(results[0].steps[0].verify_pass, False)
+        self.assertIsNone(best["best_path"])
 
 
 if __name__ == "__main__":

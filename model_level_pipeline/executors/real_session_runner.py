@@ -574,6 +574,8 @@ def _candidate_has_analysis_evidence(candidate: Candidate, analysis: AnalysisRep
     hot_targets = {hotspot.target for hotspot in analysis.hotspots}
     if candidate.target in hot_targets:
         return True
+    if candidate.id == "operator.fused_swiglu" and _analysis_group_ratio(analysis, "swiglu") >= 0.01:
+        return True
     candidate_values = {
         candidate.id,
         candidate.target,
@@ -587,6 +589,11 @@ def _candidate_has_analysis_evidence(candidate: Candidate, analysis: AnalysisRep
     if candidate.id == "memory.copy_cast_cleanup" and "memory:copy_cast_seen" in analysis.facts:
         return True
     return False
+
+
+def _analysis_group_ratio(analysis: AnalysisReport, group: str) -> float:
+    ratios = [float(item.ratio) for item in analysis.hot_groups if item.group == group]
+    return max(ratios) if ratios else 0.0
 
 
 def _record_no_evidence_move_on(

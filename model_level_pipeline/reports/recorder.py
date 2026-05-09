@@ -11,6 +11,10 @@ from pathlib import Path
 from typing import Any
 
 from model_level_pipeline.infrastructure.workspace import ExperimentPaths, SessionPaths
+from model_level_pipeline.reports.optimization_points import (
+    write_experiment_optimization_point,
+    write_optimization_points_report,
+)
 
 
 PATCH_MANIFEST_SCHEMA_VERSION = 1
@@ -106,6 +110,13 @@ class JsonExperimentRecorder:
             },
         )
         if not _is_baseline_experiment(experiment):
+            write_experiment_optimization_point(
+                experiment,
+                state,
+                experiment_dir=exp_dir,
+                session_dir=self.workspace,
+            )
+            write_optimization_points_report(self.workspace)
             self._write_workspace_patch_points_report()
 
     def _record_session_layout(self, experiment: Any, state: Any) -> None:
@@ -127,10 +138,17 @@ class JsonExperimentRecorder:
         write_json(self.session_paths.latest_plan_json, getattr(experiment, "plan", None))
         if getattr(experiment, "result", None) is not None:
             write_json(exp_paths.result_json, experiment.result)
+            write_experiment_optimization_point(
+                experiment,
+                state,
+                experiment_dir=exp_paths.experiment_dir,
+                session_dir=self.session_paths.session_dir,
+            )
         write_json(exp_paths.state_after_json, _state_summary(state))
         self._write_current_state(state)
         write_json(self.session_paths.latest_experiment_json, self._latest_pointer(experiment, exp_paths))
         self._update_session_timeline(experiment, state, exp_paths)
+        write_optimization_points_report(self.session_paths.session_dir)
         self._write_patch_points_report()
 
     def _record_session_baseline(self, experiment: Any, state: Any) -> None:

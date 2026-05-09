@@ -20,6 +20,15 @@ from .patch_executor import (
     build_dispatch_revert_fn,
     describe_patch_plan,
 )
+from .path_runner import (
+    PathRunResult,
+    PathRunner,
+    PathRunnerConfig,
+    PathStepResult,
+    run_path_candidates,
+    write_best_path_report,
+    write_path_summary,
+)
 from .real_session_runner import (
     DEFAULT_HF_MODEL_ID,
     DEFAULT_MODELSCOPE_MODEL_ID,
@@ -55,6 +64,10 @@ __all__ = [
     "ModelDirInspection",
     "ModelDownloadResult",
     "PatchPlan",
+    "PathRunResult",
+    "PathRunner",
+    "PathRunnerConfig",
+    "PathStepResult",
     "PlanHandle",
     "RealSessionConfig",
     "RealSessionRun",
@@ -73,8 +86,11 @@ __all__ = [
     "make_analysis_fn",
     "real_session_candidates",
     "run_experiment",
+    "run_path_candidates",
     "run_real_session",
     "run_vertical_slice",
     "VerticalSliceRun",
+    "write_best_path_report",
+    "write_path_summary",
     "write_run_artifacts_from_profile",
 ]

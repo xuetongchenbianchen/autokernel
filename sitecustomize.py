@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import pkgutil
 import sys
 import sysconfig
 from pathlib import Path
@@ -35,3 +36,22 @@ def _ensure_stdlib_profile_module() -> None:
 
 
 _ensure_stdlib_profile_module()
+
+
+def _load_autokernel_runtime_patches() -> None:
+    """Import optional runtime patches installed by model-level experiments."""
+
+    try:
+        import autokernel_runtime_patches
+    except Exception:
+        return
+    for module_info in pkgutil.iter_modules(autokernel_runtime_patches.__path__):
+        if module_info.name.startswith("_"):
+            continue
+        try:
+            __import__(f"autokernel_runtime_patches.{module_info.name}")
+        except Exception:
+            continue
+
+
+_load_autokernel_runtime_patches()

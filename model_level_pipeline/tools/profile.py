@@ -47,7 +47,7 @@ _KERNEL_CLASSIFICATION: tuple[tuple[tuple[str, ...], str], ...] = (
     (("softmax",), "softmax"),
     (("layer_norm", "layernorm"), "layernorm"),
     (("rms_norm", "rmsnorm", "powtensorscalar", "rsqrt"), "rmsnorm"),
-    (("swiglu", "silu", "gelu", "mlp"), "fused_mlp"),
+    (("swiglu", "silu", "swish", "gelu", "mlp"), "fused_mlp"),
     (("cross_entropy", "nll"), "cross_entropy"),
     (("rotary", "rope", "repeatinterleave"), "rotary_embedding"),
     (("allreduce", "all_reduce", "reduce"), "reduce"),

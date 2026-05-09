@@ -22,7 +22,7 @@ _GROUP_TOKENS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("kv_cache", ("kv_cache", "past_key", "past_value", "key_cache", "value_cache", "index_select", "index_copy", "gather", "scatter")),
     ("attention", ("scaled_dot_product_attention", "npu_fusion_attention", "flash_attention", "flashattentionscore", "attention", "softmax")),
     ("rmsnorm", ("npu_rms_norm", "rms_norm", "rmsnorm", "powtensorscalar", "aten::pow", "aclnnpow", "aten::mean", "aclnnmean", "aten::rsqrt", "aclnnrsqrt")),
-    ("swiglu", ("npu_swiglu", "swiglu", "aten::silu", "aclnnsilu")),
+    ("swiglu", ("npu_swiglu", "fused_mlp", "swiglu", "aten::silu", "aclnnsilu", "silu", "swish")),
     ("rotary", ("npu_rotary_mul", "rotary", "rope", "repeatinterleave")),
     ("layout_transform", ("contiguous", "transpose", "permute", "reshape", "view", "as_strided", "clone")),
     ("matmul", ("aten::linear", "aten::matmul", "aten::bmm", "addmm", "aclnnmatmul", "gemm")),
